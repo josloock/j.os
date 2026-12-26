@@ -57,7 +57,7 @@ button.klein{min-height:0;padding:.35em .8em;font-size:.82em;border-width:1px}
 .lijst.laag .valletje{transform:translateY(max(58px,100%));transition:none}
 .voordoek{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;text-align:center;padding:6%;font-size:calc(var(--u)*3);transition:opacity .4s;text-shadow:0 2px 0 rgba(60,0,10,.6)}
 .voordoek strong{font:800 calc(var(--u)*8)/1.02 var(--kop)}
-.voordoek button{text-shadow:none}
+.voordoek button{text-shadow:none}.voordoek p{text-wrap:balance}
 .lijst.hand :is(.gordijn,.valletje){pointer-events:none}.lijst.hand iframe{pointer-events:auto}
 .gordijn.open .voordoek{opacity:0;pointer-events:none}
 .noten{display:flex;gap:calc(var(--u)*1.4);align-items:flex-end;height:calc(var(--u)*12)}
@@ -157,6 +157,7 @@ fieldset input:focus-visible+span{outline:3px solid var(--lamp);outline-offset:3
 .rang li{display:flex;align-items:baseline;gap:.6em;font-size:1.15em;line-height:1.25}
 .rang i{font-style:normal;opacity:.7;min-width:1em}.rang span{flex:1;font-weight:700}.rang b{font:800 1.25em/1 var(--kop);color:var(--lamp)}
 .team.solo{justify-content:center}.team.solo h2{animation:none}.team.solo .rang{text-align:left;max-width:calc(var(--u)*42)}
+.chip.slot{background:var(--k0)}
 .chip{font-style:normal;font-weight:800;background:var(--k4);color:#fff;border-radius:.5em;padding:.1em .6em;margin-right:.2em;white-space:nowrap}
 [data-soort=team] .gokken.slinger{--kw:calc(var(--u)*27)!important}[data-soort=team] .kaart.gok b{font-size:calc(var(--u)*6.4)}[data-soort=team] .kaart.gok span{font-size:calc(var(--u)*2.5)}[data-soort=team] .kaart.gok small{font-size:calc(var(--u)*1.8)}
 .gokken.slinger{--kw:min(calc(var(--u)*17),calc((100vw - var(--u)*20)/(var(--n) + .3) - var(--u)*1.4));--kh:calc(var(--u)*17)}

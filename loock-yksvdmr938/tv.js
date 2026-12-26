@@ -66,12 +66,12 @@ window.onYouTubeIframeAPIReady = () => {
         if (test) return test.stand(e.data);
         if (loopt) return openingStand(e.data);
         if (e.data === YT.PlayerState.PLAYING) {
-          clearTimeout(startTimer); clipLoopt = true; geluidBij(); if (!deadline) { klok(); if (deadline) stuurAllen(); } missers = 0; weigert = ''; bewaar.zet('kapot', [...kapot]);
+          clearTimeout(startTimer); clipLoopt = true; speeltSinds = performance.now(); geluidBij(); if (!deadline) { klok(); if (deadline) stuurAllen(); } missers = 0; weigert = ''; bewaar.zet('kapot', [...kapot]);
           $('voordoek').classList.remove('vast'); document.querySelector('.lijst').classList.remove('hand');
           if (!open && magOpen()) { valletje(); clearTimeout(gordijnTimer); gordijnTimer = setTimeout(() => gordijn(true), 150); }
           tekenDoek();
         }
-        if (e.data === YT.PlayerState.ENDED) { valletje(); yt.seekTo(0); yt.playVideo(); }
+        if (e.data === YT.PlayerState.ENDED) { valletje(); yt.seekTo((L[nu]?.vanaf || 0) + DICHT); yt.playVideo(); }
       },
       onError(e) {
         if (test) test.stand('fout');
@@ -180,7 +180,22 @@ function muziekKnop() {
 }
 
 const bezig = () => ['raden', 'uitdaging'].includes(s.fase);
-const magOpen = () => !s.pauze && (s.fase === 'onthulling' || bezig() && s.special !== 'blind' && (opties.clip === 'direct' || s.special === 'stil'));
+// In het begin van een clip staan vaak de titel en het jaar in beeld. Daarom blijft het gordijn de eerste tellen dicht.
+// Een ronde waarin je meteen moet kunnen kijken, slaat dat stuk van de clip over.
+const DICHT = 10;
+const slaatOver = () => ['stil', 'sloom', 'lockdown'].includes(s.special);
+const begin = k => (L[k].vanaf || 0) + (slaatOver() ? DICHT : 0);
+let gespeeld = 0, vorigeTel = 0, speeltSinds = 0; // hoe lang de clip in deze ronde echt gespeeld heeft
+const titelVoorbij = () => slaatOver() || gespeeld >= DICHT && yt.getCurrentTime() >= (L[nu].vanaf || 0) + DICHT - .5;
+const gaatOpen = () => bezig() && s.special !== 'blind' && (opties.clip === 'direct' || s.special === 'stil');
+const magOpen = () => !s.pauze && (s.fase === 'onthulling' || gaatOpen() && titelVoorbij());
+setInterval(() => {
+  const nuTijd = performance.now(), duur = Math.min(2, (nuTijd - vorigeTel) / 1000); vorigeTel = nuTijd;
+  if (!nu || !clipLoopt || !bezig() || s.pauze || yt.getPlayerState() !== YT.PlayerState.PLAYING) return;
+  gespeeld += duur; if (open) return;
+  if (magOpen()) { if (nuTijd - speeltSinds < 5000) valletje(); gordijn(true); } else telAf();
+}, 250);
+function telAf() { const p = $('nogdicht'); if (p) p.textContent = clipLoopt ? `Het gordijn gaat open over ${Math.max(1, Math.ceil(DICHT - gespeeld))} ${DICHT - gespeeld <= 1 ? 'tel' : 'tellen'}` : ''; }
 // Stille Loock: geen geluid. Slome Loock: halve snelheid. Bij de onthulling is alles weer gewoon.
 function geluidBij() {
   if (bezig() && s.special === 'stil') yt.mute(); else { yt.unMute(); yt.setVolume(100); }
@@ -198,16 +213,16 @@ function valletje(laag = s.fase !== 'onthulling') {
   if (laag) valTimer = setTimeout(() => valletje(false), 5000);
 }
 function speel(k) {
-  nu = k; clipLoopt = false; if (s.fase === 'raden') { clearInterval(tik); deadline = 0; }
+  nu = k; clipLoopt = false; gespeeld = 0; if (s.fase === 'raden') { clearInterval(tik); deadline = 0; }
   gordijn(false); $('voordoek').classList.remove('vast'); document.querySelector('.lijst').classList.remove('hand');
   if (!ytKlaar) { wachtend = k; return; }
   wachtend = null;
   geluidBij();
-  yt.loadVideoById({ videoId: clipVan(k), startSeconds: L[k].vanaf || 0 });
+  yt.loadVideoById({ videoId: clipVan(k), startSeconds: begin(k) });
   clearTimeout(startTimer);
   startTimer = setTimeout(() => { $('voordoek').classList.add('vast'); tekenDoek(); }, 7000);
 }
-function stopClip() { clearTimeout(startTimer); nu = null; clipLoopt = false; if (ytKlaar) yt.setPlaybackRate(1); wachtend = null; gordijn(false); if (ytKlaar) yt.stopVideo(); }
+function stopClip() { clearTimeout(startTimer); nu = null; clipLoopt = false; gespeeld = 0; if (ytKlaar) yt.setPlaybackRate(1); wachtend = null; gordijn(false); if (ytKlaar) yt.stopVideo(); }
 // Pas bewaren zodra er weer een clip speelt: weigert YouTube alles, dan ligt het niet aan de clips.
 function markeer(clip) { kapot.add(clip); }
 function clipKapot(nr) {
@@ -413,19 +428,21 @@ function tekenDoek() {
   else if (s.fase === 'lobby') h = `<button id="b-muziek2">Zet de muziek aan</button>`;
   else if (s.fase === 'klaar') {
     const r = isGok() ? `Ronde ${s.ronde} van ${s.rondes}` : `Ronde ${s.ronde}`, sp = Spel.SPECIAAL[s.special];
-    if (sp) h = `<p>${r}, speciaal</p><strong>${sp.naam}</strong><p>${sp.uitleg}</p>${isGok() ? '' : `<p>${esc(T.naam)} zijn aan de beurt.</p>`}`;
+    if (sp) h = `<p>${r}, speciaal</p><strong>${sp.naam}</strong><p>${sp.uitleg}</p>${isGok() ? '' : `<p>${esc(s.melding) || `${esc(T.naam)} zijn aan de beurt.`}</p>`}`;
     else h = isGok() ? `<p>${r}</p><strong>${s.ronde === 1 ? 'Pak je telefoon' : 'Volgende lied'}</strong><p>${s.ronde === 1 ? 'Raad het jaar. Elk jaar ernaast is een punt.' : 'Daar gaan we'}</p>` : `<p>${r}</p><strong>${esc(T.naam)}</strong><p>${esc(s.melding) || 'Jullie zijn aan de beurt'}</p>`;
   }
   else if (s.fase === 'einde') h = `<strong>Einde</strong>`;
   else if (s.pauze) h = `<strong>Pauze</strong>`;
   else if (vast) h = `<p>De clip start niet vanzelf.</p><button id="b-speel" class="hoofd">Start de clip</button><button id="b-defect">Ander lied</button>`;
-  else if (bezig() && !magOpen()) h = `<div class="noten"><i></i><i></i><i></i><i></i><i></i></div><p>Luister goed</p>`;
+  else if (bezig() && !magOpen()) h = `<div class="noten"><i></i><i></i><i></i><i></i><i></i></div><p>Luister goed</p>${gaatOpen() ? '<p id="nogdicht"></p>' : ''}`;
   else h = `<p>Het gordijn gaat zo open</p>`;
   if ($('voordoek').dataset.h !== h) { $('voordoek').innerHTML = h; $('voordoek').dataset.h = h; }
+  telAf();
 }
 
 const knop = (type, tekst, hoofd) => `<button data-actie="${type}" class="${hoofd ? 'hoofd' : ''}" ${type === 'volgende' && nogWachten() > 0 ? 'disabled' : ''}>${tekst}</button>`;
-const chip = () => bezig() && s.special ? `<em class="chip">${Spel.SPECIAAL[s.special].naam}</em> ` : '';
+const slot = () => { const t = Spel.slotbeurt(s); return t ? `<em class="chip slot">${t}</em> ` : ''; };
+const chip = () => slot() + (bezig() && s.special ? `<em class="chip">${Spel.SPECIAAL[s.special].naam}</em> ` : '');
 function gokTekst(over) {
   if (s.fase === 'klaar') return [`${Spel.eersteKeer(s) ? 'Lees even mee' : `Ronde ${s.ronde} van ${s.rondes}`}. De clip start over ${over} ${over === 1 ? 'tel' : 'tellen'}.`, knop('draai', 'Start nu', 1)];
   if (s.fase === 'raden') {
@@ -445,13 +462,13 @@ function tekenTekst() {
   if (s.fase === 'einde') return;
   if (isGok()) [t, k] = gokTekst(over);
   else if (s.fase === 'klaar') {
-    t = Spel.eersteKeer(s) ? `Lees even mee. <b>${A}</b>, start de clip als iedereen het snapt.` : `<b>${A}</b>, start de clip op je telefoon.`;
+    t = slot() + (Spel.eersteKeer(s) ? `Lees even mee. <b>${A}</b>, start de clip als iedereen het snapt.` : `<b>${A}</b>, start de clip op je telefoon.`);
     k = (s.teams[a].sterren >= Spel.KOOPPRIJS ? knop('koop', 'Koop een kaart, 3 sterren') : '') + knop('draai', 'Start de clip', 1);
   } else if (s.fase === 'raden') {
     t = chip() + (deadline ? `<b>Nog ${over} tellen.</b> ` : '') + (s.plek === null ? `<b>${A}</b>, uit welk jaar komt dit? Kies een lampje in de slinger.` : `<b>${A}</b>, zeker weten? Noem ook titel en artiest voor een ster.`);
     k = knop('pauze', s.pauze ? 'Verder' : 'Pauze') + (s.teams[a].sterren ? knop('skip', 'Ander lied, 1 ster') : '') + (s.plek === null ? '' : knop('vast', 'Zet vast', 1));
   } else if (s.fase === 'uitdaging' && !s.tegen) {
-    t = `<b>${B}</b>, weten jullie het beter? Nog ${over} tellen.`;
+    t = slot() + `<b>${B}</b>, weten jullie het beter? Nog ${over} tellen.`;
     k = knop('laat', 'Nee, laat zien') + knop('tegen', 'Wij weten het beter, 1 ster', 1);
   } else if (s.fase === 'uitdaging') {
     t = `<b>${B}</b>, kies een andere plek. Nog ${over} tellen.`;
@@ -488,7 +505,7 @@ function teken() {
     }
     for (const n of Object.keys(STANDAARD)) { const r = document.querySelector(`[name=${n}][value="${opties[n]}"]`); if (r) r.checked = true; }
     const solo = s.soort === 'solo', leeg = solo && !spelers.some(p => p.aan);
-    $('uitleg').innerHTML = isGok() ? `Kijk naar de clip en raad uit welk jaar het lied komt. Elk jaar dat ${solo ? 'je' : 'jullie'} ernaast ${solo ? 'zit' : 'zitten'}, is een punt. Wie de minste punten heeft, wint.` : `Kijk naar de clip, luister mee en hang het lied op de goede plek in jullie slinger. De eerste met <b>${esc(opties.doel)}</b> kaarten wint.`;
+    $('uitleg').innerHTML = isGok() ? `Kijk naar de clip en raad uit welk jaar het lied komt. Elk jaar dat ${solo ? 'je' : 'jullie'} ernaast ${solo ? 'zit' : 'zitten'}, is een punt. Wie de minste punten heeft, wint.` : `Kijk naar de clip, luister mee en hang het lied op de goede plek in jullie slinger. Wie het eerst <b>${esc(opties.doel)}</b> kaarten heeft, wint. Beide teams krijgen evenveel beurten.`;
     $('f-doel').hidden = isGok(); $('f-rondes').hidden = !isGok();
     $('iedereen').innerHTML = spelers.map(p => `<li class="${p.aan ? '' : 'weg'}">${esc(p.naam)}</li>`).join('') || '<li class="leeg">Nog niemand</li>';
     $('b-start').textContent = ytFout ? 'YouTube is niet bereikbaar' : !ytKlaar ? 'YouTube wordt geladen…' : leeg ? 'Meld eerst een telefoon aan' : 'Begin het spel';

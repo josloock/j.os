@@ -80,6 +80,17 @@
     k.splice(i, 0, sleutel); return i;
   }
 
+  /* Beide teams krijgen evenveel beurten. Een ronde is een beurt voor allebei, dus na een oneven beurt
+     mag het andere team altijd nog. Daarna wint wie genoeg kaarten heeft, en de meeste. Gelijk? Dan nog een ronde. */
+  const vol = s => s.teams.some(t => t.kaarten.length >= s.doel);
+  function wieWint(s) {
+    const [a, b] = s.teams.map(t => t.kaarten.length);
+    return s.ronde % 2 || !vol(s) || a === b ? null : a > b ? 0 : 1;
+  }
+  const slotbeurt = s => s.soort !== 'slinger' || !['klaar', 'raden', 'uitdaging'].includes(s.fase) || !vol(s) ? null : s.ronde % 2 ? 'Extra beurt' : 'Laatste beurt';
+  // Houd altijd een lied over voor het team dat nog moet.
+  const over = s => s.stapel.length - s.ronde % 2;
+
   function onthul(s, liedjes) {
     const jaar = liedjes[s.lied].jaar, a = s.beurt, b = 1 - a;
     const goed = past(s, liedjes, a, s.plek, jaar);
@@ -94,8 +105,7 @@
     if (goed) { s.teams[a].kaarten.splice(s.plek, 0, s.lied); s.uitslag.index = s.plek; }
     else if (tegenGoed) s.uitslag.index = voegToe(s, liedjes, b, s.lied);
     s.fase = 'onthulling';
-    s.winnaar = s.teams.findIndex(t => t.kaarten.length >= s.doel);
-    if (s.winnaar < 0) s.winnaar = null;
+    s.winnaar = wieWint(s);
   }
 
   function opRaken(s) { // geen liedjes meer: wie de meeste kaarten heeft wint
@@ -224,11 +234,10 @@
         s.fase = 'raden'; s.plek = null; return true;
 
       case 'koop':
-        if (s.fase !== 'klaar' || !magActief || T.sterren < KOOPPRIJS) return false;
-        { const k = pak(s); if (!k) { opRaken(s); return true; }
+        if (s.fase !== 'klaar' || !magActief || T.sterren < KOOPPRIJS || over(s) < 2) return false;
+        { const k = pak(s);
           T.sterren -= KOOPPRIJS; voegToe(s, liedjes, act, k);
-          s.melding = `Gekocht: ${liedjes[k].titel} uit ${liedjes[k].jaar}.`;
-          if (T.kaarten.length >= s.doel) { s.winnaar = act; s.fase = 'einde'; } }
+          s.melding = `Gekocht: ${liedjes[k].titel} uit ${liedjes[k].jaar}.`; }
         return true;
 
       case 'kies':
@@ -250,7 +259,7 @@
         onthul(s, liedjes); return true;
 
       case 'skip':
-        if (s.fase !== 'raden' || !magActief || T.sterren < 1) return false;
+        if (s.fase !== 'raden' || !magActief || T.sterren < 1 || over(s) < 1) return false;
         T.sterren--; s.lied = pak(s); s.plek = null; s.pauze = false;
         if (!s.lied) opRaken(s);
         return true;
@@ -276,7 +285,10 @@
       case 'volgende':
         if (s.fase !== 'onthulling') return false;
         if (s.winnaar !== null) { s.fase = 'einde'; return true; }
-        s.beurt = ander; s.ronde++; s.melding = ''; naarKlaar(s); return true;
+        s.beurt = ander; s.ronde++; s.melding = ''; naarKlaar(s);
+        if (over(s) < 1) opRaken(s);
+        else if (vol(s)) s.melding = s.ronde % 2 ? 'Gelijk! Beide teams krijgen nog een beurt.' : 'De laatste beurt. Daarna wint wie de meeste kaarten heeft.';
+        return true;
 
       case 'pauze':
         if (!['raden', 'uitdaging', 'onthulling'].includes(s.fase)) return false;
@@ -293,7 +305,7 @@
     const kaart = k => { const l = liedjes[k]; return { jaar: l.jaar, titel: l.titel, artiest: l.artiest }; };
     return {
       soort: s.soort, special: s.special && ['klaar', 'raden', 'uitdaging'].includes(s.fase) ? { ...SPECIAAL[s.special], eerst: eersteKeer(s) } : null,
-      fase: s.fase, beurt: s.beurt, ronde: s.ronde, doel: s.doel, plek: s.plek, tegen: s.tegen, melding: s.melding,
+      slot: slotbeurt(s), fase: s.fase, beurt: s.beurt, ronde: s.ronde, doel: s.doel, plek: s.plek, tegen: s.tegen, melding: s.melding,
       winnaar: s.fase === 'einde' ? s.winnaar : null, pauze: s.pauze,
       teams: s.teams.map((t, i) => ({
         naam: t.naam, sterren: t.sterren, kaarten: t.kaarten.map(kaart),
@@ -311,5 +323,5 @@
     };
   }
 
-  root.Spel = { nieuw, start, actie, zicht, past, meng, startGok, bijGokker, gokActie, ranglijst, hoogtepunten, naamVan, en, eersteKeer, SPECIAAL, KOOPPRIJS, MAX_STERREN, GEEN_GOK };
+  root.Spel = { nieuw, start, actie, zicht, past, meng, startGok, bijGokker, gokActie, ranglijst, hoogtepunten, naamVan, en, eersteKeer, slotbeurt, SPECIAAL, KOOPPRIJS, MAX_STERREN, GEEN_GOK };
 })(typeof window === 'undefined' ? module.exports : window);

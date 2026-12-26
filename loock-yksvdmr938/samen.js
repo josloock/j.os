@@ -9,7 +9,8 @@ const Samen = (() => {
       'Ben je aan de beurt? Start de clip en kies waar het lied hoort: voor, na of tussen de kaarten die er al hangen. Het gaat om het jaar waarin het lied voor het eerst uitkwam.',
       'Druk op <b>Zet vast</b>. Goed? Dan is de kaart voor jullie.',
       'Weet het andere team het beter? Dan kiezen zij voor 1 ster een andere plek. Hebben zij gelijk en jullie niet, dan pakken zij de kaart.',
-      'Wie als eerste genoeg kaarten heeft, wint.'])}
+      'Beide teams krijgen evenveel beurten. Heeft een team genoeg kaarten, dan mag het andere team zo nodig nog één keer. Daarna wint wie de meeste kaarten heeft. Gelijk? Dan krijgen beide teams nog een beurt.'])}
+      <p>Bij een gewone ronde blijft het gordijn de eerste 10 tellen dicht. In het begin van een clip staan vaak de titel en het jaar in beeld.</p>
       <h3>Sterren</h3><ul><li><b>Verdienen.</b> Noem hardop de titel én de artiest. Het andere team beslist of het goed was. Je kunt er vijf bewaren.</li>
       <li><b>1 ster.</b> Een ander lied, of het andere team uitdagen.</li><li><b>3 sterren.</b> Koop een kaart. Die hangt meteen goed.</li></ul>${speciaal}
       <p>In een speciale ronde krijgen beide teams na elkaar dezelfde opdracht.</p>`;
@@ -19,7 +20,7 @@ const Samen = (() => {
       'Elk jaar dat je ernaast zit, is een punt. Precies goed is 0 punten.',
       'Wie aan het eind de <b>minste punten</b> heeft, wint.'])}
       <h3>Goed om te weten</h3><ul><li>Niets gekozen? Dat kost 20 punten, of meer als iemand er nog verder naast zat.</li>
-      ${soort === 'solo' ? '<li>Kom je later binnen? Dan begin je op het gemiddelde van de rest.</li>' : ''}<li>Gelijk geëindigd? Dan winnen jullie samen.</li></ul>${speciaal}`;
+      ${soort === 'solo' ? '<li>Kom je later binnen? Dan begin je op het gemiddelde van de rest.</li>' : ''}<li>Gelijk geëindigd? Dan winnen jullie samen.</li><li>Het gordijn blijft de eerste 10 tellen dicht. In het begin van een clip staan vaak de titel en het jaar in beeld.</li></ul>${speciaal}`;
   }
 
   // Eerst het tijdvak, dan het jaar. Met min en plus schuif je een jaar op.
