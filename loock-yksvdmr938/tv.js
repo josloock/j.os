@@ -84,7 +84,7 @@ window.onYouTubeIframeAPIReady = () => {
 }
 /* ---------- openingsmuziek ---------- */
 // ABC, The Look of Love, vanaf het refrein. Klopt het moment niet, pas dan `vanaf` aan (in seconden).
-const OPENING = { clips: ['_WUoOGgzMos', 'cNEdxZURTaI'], vanaf: 45 };
+const OPENING = { clips: ['cNEdxZURTaI', '_WUoOGgzMos'], vanaf: 45 };
 let muziek = bewaar.lees('muziek', true), loopt = false, opening = 0;
 const klinkt = () => loopt && yt.getPlayerState() === YT.PlayerState.PLAYING;
 function openingBij() {
