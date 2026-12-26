@@ -7,50 +7,67 @@ const zet = (k, v) => { try { localStorage.setItem('llm-' + k, v); } catch {} };
 let pid = lees('pid'); if (!pid) { pid = Array.from(crypto.getRandomValues(new Uint8Array(12)), n => n.toString(36)).join(''); zet('pid', pid); }
 let code = location.hash.slice(1).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 let naam = lees('naam') || '', team = null, wil = false;
-let peer, lijn, gezien = 0, z = null, eind = 0, vorige = '', bezig = 0;
+let peer = null, lijn = null, klokje = 0, gemist = 0, poging = 0, sinds = 0, tik = null, nummer = 0, z = null, eind = 0, vorige = '';
 
 $('m-naam').value = naam; $('codeveld').hidden = code.length === 4; $('m-code').value = code;
 
 /* ---------- verbinding ---------- */
-function status(t) { $('lijnstatus').hidden = !t; $('lijnstatus').textContent = t; }
+function status(t) { $('lijnstatus').hidden = !t; if ($('lijnstatus').textContent !== t) $('lijnstatus').textContent = t; }
+// De balk komt pas als het echt even duurt, en blijft dan rustig staan tot de tv er weer is.
+function balk() {
+  if (!wil || lijn?.open) sinds = Date.now();
+  const duur = Date.now() - sinds;
+  status(duur > 20000 ? 'Geen verbinding met de tv. Zit je telefoon op dezelfde wifi? Op de tv kun je gewoon doorspelen.' : duur > 3000 ? 'Even geen verbinding met de tv. We zoeken hem weer op…' : '');
+}
+setInterval(balk, 500);
+function plan(ms) { clearTimeout(klokje); klokje = setTimeout(verbind, ms); }
 function verbind() {
-  clearTimeout(bezig); lijn = null; try { peer?.destroy(); } catch {}
-  status('Verbinden met de tv…');
-  peer = new Peer(window.PEER_OPTIES || {});
-  const p = peer;
-  bezig = setTimeout(() => { if (p === peer && !lijn?.open) { status('De tv reageert niet. We proberen het opnieuw…'); verbind(); } }, 12000);
+  const oud = peer; peer = null; lijn = null; gemist = 0; // eerst loslaten, dan pas sluiten: anders start het sluiten zelf weer een nieuwe poging
+  try { oud?.destroy(); } catch {}
+  const p = peer = new Peer(window.PEER_OPTIES || {});
+  plan(10000);
   p.on('open', () => {
+    if (p !== peer) return;
     const c = p.connect('loock-luister-' + code, { reliable: true, serialization: 'json' });
-    c.on('open', () => { clearTimeout(bezig); lijn = c; gezien = Date.now(); status(''); c.send(wil ? { t: 'hallo', pid, naam, team } : { t: 'wie' }); });
+    c.on('open', () => { if (p !== peer) return; clearTimeout(klokje); lijn = c; gemist = poging = 0; balk(); c.send(wil ? { t: 'hallo', pid, naam, team } : { t: 'wie' }); });
     c.on('data', d => {
-      gezien = Date.now();
+      if (p !== peer) return;
+      gemist = 0;
+      if (d.t === 'pong' && d.n && d.n === tik?.n) tik = null;
       if (d.t === 'namen') document.querySelectorAll('.keus button').forEach((b, i) => { b.textContent = d.namen[i]; });
       if (d.t !== 'stand') return;
       z = d.z; team = d.team; naam = d.naam; eind = d.over ? Date.now() + d.over : 0; teken();
+      if (tik && tik.lijn !== c) { const { a, toen } = tik; tik = null; if (Date.now() - toen < 8000) stuur(a); }
     });
-    c.on('close', () => { if (p === peer) { lijn = null; opnieuw(); } });
+    c.on('close', () => { if (p === peer) kwijt(); });
   });
   p.on('error', e => {
-    if (p !== peer) return;
+    // De verbindingsdienst is alleen nodig om de tv te vinden. Staat de lijn, dan maakt een storing daar niet uit.
+    if (p !== peer || lijn?.open) return;
     if (e.type === 'peer-unavailable' && !z) {
-      clearTimeout(bezig); wil = false; p.destroy(); status('');
+      clearTimeout(klokje); wil = false; peer = null; p.destroy(); balk();
       $('aanmelden').hidden = false; $('spel').hidden = true; $('codeveld').hidden = false;
       $('m-fout').textContent = 'Geen spel gevonden met deze code. Kijk of het spel op de tv openstaat en controleer de code.';
-    } else if (wil) opnieuw(); else status('');
+    } else kwijt();
   });
 }
-function opnieuw() { if (!wil) return; clearTimeout(bezig); status('Verbinding kwijt. We proberen het opnieuw…'); bezig = setTimeout(verbind, 1500); }
-setInterval(() => {
-  if (!lijn) return;
-  if (Date.now() - gezien > 12000) { lijn = null; return opnieuw(); }
-  if (lijn.open) lijn.send({ t: 'ping' });
-}, 4000);
+function kwijt() { lijn = null; if (wil) plan(Math.min(5000, 700 + 600 * poging++)); else clearTimeout(klokje); }
+// Drie keer geen antwoord: dan is de lijn echt weg.
+setInterval(() => { if (!lijn?.open) return; if (++gemist > 3) verbind(); else lijn.send({ t: 'ping' }); }, 4000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !wil) return;
-  wakker(); if (!lijn?.open || Date.now() - gezien > 6000) verbind();
+  wakker(); if (!lijn?.open) return verbind();
+  gemist = 1; const c = lijn; c.send({ t: 'ping' }); // leeft de lijn nog? Dan niets doen.
+  setTimeout(() => { if (c === lijn && gemist) verbind(); }, 2500);
 });
 function wakker() { navigator.wakeLock?.request('screen').catch(() => {}); }
-const stuur = a => { if (lijn?.open) lijn.send({ t: 'actie', a }); };
+// Een tik die onderweg verloren gaat, sturen we na het herstellen nog een keer.
+function stuur(a) {
+  const t = tik = { a, n: ++nummer, toen: Date.now(), lijn };
+  if (!lijn?.open) return;
+  lijn.send({ t: 'actie', a }); lijn.send({ t: 'ping', n: t.n });
+  setTimeout(() => { if (tik === t && t.lijn === lijn) verbind(); }, 2500);
+}
 
 /* ---------- aanmelden ---------- */
 $('f-aan').addEventListener('submit', e => {
@@ -59,7 +76,7 @@ $('f-aan').addEventListener('submit', e => {
   if (code.length !== 4) { $('m-fout').textContent = 'Vul de vier letters in die op de tv staan.'; $('m-code').focus(); return; }
   if (!naam) { $('m-fout').textContent = 'Vul eerst je naam in.'; $('m-naam').focus(); return; }
   $('m-fout').textContent = ''; team = +(e.submitter?.value || 0); zet('naam', naam);
-  wil = true; $('aanmelden').hidden = true; $('spel').hidden = false;
+  wil = true; sinds = Date.now(); $('aanmelden').hidden = true; $('spel').hidden = false;
   $('spel').innerHTML = '<p class="groot">Even verbinden…</p>'; vorige = '';
   wakker();
   if (lijn?.open && code === oud) lijn.send({ t: 'hallo', pid, naam, team }); else verbind();

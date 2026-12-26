@@ -64,10 +64,10 @@ window.onYouTubeIframeAPIReady = () => {
         if (e.data === YT.PlayerState.PLAYING) {
           clearTimeout(startTimer); missers = 0; weigert = ''; bewaar.zet('kapot', [...kapot]);
           $('voordoek').classList.remove('vast'); document.querySelector('.lijst').classList.remove('hand');
-          if (!open && magOpen()) { clearTimeout(gordijnTimer); gordijnTimer = setTimeout(() => gordijn(true), s.fase === 'onthulling' ? 300 : 3500); }
+          if (!open && magOpen()) { valletje(); clearTimeout(gordijnTimer); gordijnTimer = setTimeout(() => gordijn(true), 150); }
           tekenDoek();
         }
-        if (e.data === YT.PlayerState.ENDED) { yt.seekTo(0); yt.playVideo(); }
+        if (e.data === YT.PlayerState.ENDED) { valletje(); yt.seekTo(0); yt.playVideo(); }
       },
       onError(e) {
         if (test) test.stand('fout');
@@ -122,7 +122,7 @@ function maakIntro() {
 function stempel() {
   const u = s.uitslag, [t, c] = u.goed ? ['Goed geloockt!', 'var(--k1)'] : u.tegenGoed ? ['Weggeloockt!', 'var(--k2)'] : ['Misgeloockt!', 'var(--k0)'];
   const d = document.createElement('div'), T = document.querySelector('.toneel');
-  d.className = 'stempel'; d.innerHTML = `<b style="--c:${c}">${t}</b>`; T.append(d); setTimeout(() => d.remove(), 2700);
+  d.className = 'stempel'; d.innerHTML = `<b style="--c:${c}">${t}<strong>${esc(L[s.lied].jaar)}</strong></b>`; T.append(d); setTimeout(() => d.remove(), 3700);
   if (u.goed || u.tegenGoed) feest(); else { T.classList.add('mis'); setTimeout(() => T.classList.remove('mis'), 600); }
 }
 
@@ -158,6 +158,12 @@ const magOpen = () => !s.pauze && (opties.clip === 'direct' ? ['raden', 'uitdagi
 function gordijn(aan) {
   clearTimeout(gordijnTimer); open = aan;
   $('gordijn').classList.toggle('open', aan); tekenDoek();
+}
+// YouTube zet de eerste tellen de titel bovenin. Het valletje hangt er dan voor, zodat het gordijn meteen open kan.
+let valTimer = 0;
+function valletje(laag = s.fase !== 'onthulling') {
+  clearTimeout(valTimer); document.querySelector('.lijst').classList.toggle('laag', laag);
+  if (laag) valTimer = setTimeout(() => valletje(false), 5000);
 }
 function speel(k) {
   nu = k; gordijn(false); $('voordoek').classList.remove('vast'); document.querySelector('.lijst').classList.remove('hand');
@@ -202,7 +208,7 @@ function doe(a, team) {
   if (!Spel.actie(s, L, a, team)) return;
   if (s.fase !== vorige || a.type === 'tegen') klok(a);
   if (s.fase === 'onthulling' && vorige !== 'onthulling') {
-    geluid(s.uitslag.naar !== null); stempel();
+    geluid(s.uitslag.naar !== null); stempel(); valletje(false);
     bewaar.zet('gehad', [...bewaar.lees('gehad', []).filter(k => k !== s.lied), s.lied].slice(-150));
   }
   if (s.fase === 'einde' && vorige !== 'einde') { geluid(true); feest(); }
@@ -251,18 +257,21 @@ function slinger(el, team, groot) {
   const klik = raadt && (s.fase === 'raden' || s.tegen);
   const vraag = (t, i) => `<article class="kaart vraag t${t}" data-i="${i}"><b>?</b><span>${esc(s.teams[t].naam)}</span></article>`;
   const uit = s.fase === 'onthulling' ? s.uitslag : null;
+  // Mis: laat zien waar het lied wel had moeten hangen.
+  const mis = uit && groot && !uit.goed; let hoort = -1;
+  if (mis) { hoort = T.kaarten.findIndex(k => L[k].jaar > L[s.lied].jaar); if (hoort < 0) hoort = n; }
   let h = '';
   for (let i = 0; i <= n; i++) {
     if (raadt) {
       h += `<button class="lamp ${s.plek === i ? 'gekozen' : ''}" data-plek="${i}" ${klik ? '' : 'disabled'} aria-label="Plek ${i + 1}"></button>`;
       if (s.plek === i) h += vraag(team, i);
       if (s.tegen && s.tegen.plek === i) h += vraag(1 - team, i);
-    } else h += `<button class="lamp" disabled></button>`;
-    if (uit && uit.naar === null && groot && s.plek === i) h += kaartje(L[s.lied], 'mis');
+    } else h += `<button class="lamp ${mis && s.plek === i ? 'fout' : ''}" disabled></button>`;
+    if (hoort === i) h += kaartje(L[s.lied], 'mis');
     if (i < n) h += kaartje(L[T.kaarten[i]], uit && uit.naar === team && uit.index === i ? 'nieuw' : '');
   }
   el.className = `slinger t${team} ${groot ? 'groot' : 'smal'} ${klik ? 'kies' : ''}`;
-  el.style.setProperty('--n', n + (raadt ? 1 : 0) + (raadt && s.tegen ? 1 : 0) + (uit && uit.naar === null && groot ? 1 : 0));
+  el.style.setProperty('--n', n + (raadt ? 1 : 0) + (raadt && s.tegen ? 1 : 0) + (mis ? 1 : 0));
   el.innerHTML = `<h2>${esc(T.naam)}</h2><div class="lijn">${h}</div>`;
   // Laat de slinger doorhangen: in het midden lager dan aan de uiteinden.
   const lijn = el.querySelector('.lijn'), alle = [...lijn.children];
@@ -313,7 +322,7 @@ function tekenTekst() {
     k = knop('laat', 'Toch niet') + (s.tegen.plek === null ? '' : knop('vast', 'Zet vast', 1));
   } else if (s.fase === 'onthulling') {
     const u = s.uitslag, l = L[s.lied];
-    t = `<strong>${l.jaar}</strong> ${esc(l.titel)}, ${esc(l.artiest)}. ` + (u.goed ? `Goed! De kaart is voor <b>${A}</b>.` : u.tegenGoed ? `<b>${B}</b> wisten het beter en pakken de kaart.` : 'Helaas, niemand krijgt de kaart.');
+    t = `<strong>${esc(l.jaar)}</strong> <span class="lied"><b>${esc(l.titel)}</b> <small>${esc(l.artiest)}</small> ` + (u.goed ? `<em class="k1">Goed! De kaart is voor ${A}</em>` : u.tegenGoed ? `<em class="k2">${B} wisten het beter en pakken de kaart</em>` : '<em class="k0">Niemand krijgt de kaart</em>') + '</span>';
     k = (u.ster ? '' : knop('ster', `Titel en artiest goed: ster voor ${A}`)) + knop('volgende', s.winnaar === null ? 'Volgende beurt' : 'Naar de uitslag', 1);
   } else if (s.fase === 'einde') {
     t = s.winnaar === -1 ? 'Jullie eindigen gelijk.' : `<b>${esc(s.teams[s.winnaar].naam)}</b> hebben gewonnen met ${s.teams[s.winnaar].kaarten.length} kaarten.`;
@@ -372,7 +381,7 @@ document.addEventListener('click', e => {
     if (s.fase !== 'lobby') return;
     Spel.start(s, L, maakStapel(opties.set), +opties.doel); geluid(true); bij();
   });
-  else if (b.id === 'b-vol') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
+  else if (b.classList.contains('vol')) { b.blur(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}); }
   else if (b.id === 'b-qr') $('d-qr').showModal();
   else if (b.id === 'b-liedjes') { tekenLiedjes(); $('d-liedjes').showModal(); }
   else if (b.id === 'b-stop') { $('d-stop').returnValue = ''; $('d-stop').showModal(); }
@@ -382,6 +391,8 @@ document.addEventListener('click', e => {
 // Een browser laat pas geluid horen na een klik: de eerste klik start dan alsnog de muziek.
 document.addEventListener('click', e => { if (loopt && !e.target.closest('#b-muziek,#b-muziek2') && !klinkt()) yt.playVideo(); });
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !intro || e.target.closest?.('button,dialog')) return; e.preventDefault(); intro === 'dicht' ? startShow() : eindShow(); });
+const volKnoppen = () => document.querySelectorAll('.vol').forEach(b => { b.hidden = !document.fullscreenEnabled; b.textContent = document.fullscreenElement ? 'Volledig scherm uit' : 'Volledig scherm'; });
+document.addEventListener('fullscreenchange', volKnoppen); volKnoppen();
 $('d-stop').addEventListener('close', () => { if ($('d-stop').returnValue === 'ja') naarLobby(); });
 function naarLobby() { weigert = ''; missers = 0; opening = 0; s = Spel.nieuw(s.teams.map(t => t.naam)); klok(); stopClip(); bij(); }
 $('opties').addEventListener('change', e => { opties[e.target.name] = e.target.value; opslaan(); teken(); });
@@ -431,31 +442,34 @@ async function testClips() {
 /* ---------- telefoons ---------- */
 const lijnen = new Map(); // DataConnection -> speler-id
 const gasten = new Set(); // telefoons die nog op het aanmeldscherm staan
-let peer, poging = 0;
+let poging = 0;
 const net = t => { $('netstatus').textContent = t; };
 
 function verbind() {
-  peer = new Peer(VOORVOEGSEL + code, window.PEER_OPTIES || {});
-  peer.on('open', () => { poging = 0; net(''); });
-  peer.on('connection', c => {
+  const p = new Peer(VOORVOEGSEL + code, window.PEER_OPTIES || {}); let ooit = false;
+  p.on('open', () => { ooit = true; poging = 0; net(''); });
+  p.on('connection', c => {
     c.on('data', d => ontvang(c, d));
     c.on('close', () => weg(c)); c.on('error', () => weg(c));
     c.gezien = Date.now();
   });
-  peer.on('disconnected', () => { if (!peer.destroyed) { net('Verbinding met telefoons herstellen…'); setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 2000); } });
-  peer.on('error', e => {
-    if (e.type === 'peer-unavailable') return;
+  // Valt de verbindingsdienst weg, dan blijven aangemelde telefoons gewoon werken. Rustig opnieuw aanmelden, niets afbreken.
+  p.on('disconnected', () => {
+    if (!ooit) return;
+    if (++poging > 4) net('Nieuwe telefoons kunnen nu even niet meedoen.');
+    setTimeout(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, Math.min(10000, 1500 * poging));
+  });
+  p.on('error', e => {
     // Na verversen houdt de verbindingsdienst de code nog even bezet.
-    if (['unavailable-id', 'network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) {
-      net(++poging > 3 ? 'Telefoons kunnen nu niet verbinden. Speel door met de knoppen op dit scherm.' : 'Verbinding met telefoons maken…');
-      if (e.type === 'unavailable-id' || !peer.open) { peer.destroy(); setTimeout(verbind, Math.min(10000, 2000 * poging)); }
-    }
+    if (ooit || !['unavailable-id', 'network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) return;
+    net(++poging > 3 ? 'Telefoons kunnen nu niet verbinden. Speel door met de knoppen op dit scherm.' : 'Verbinding met telefoons maken…');
+    p.destroy(); setTimeout(verbind, Math.min(10000, 2000 * poging));
   });
 }
 function ontvang(c, d) {
   c.gezien = Date.now();
   if (!d || typeof d !== 'object') return;
-  if (d.t === 'ping') return c.send({ t: 'pong' });
+  if (d.t === 'ping') return c.send({ t: 'pong', n: d.n });
   if (d.t === 'wie') { gasten.add(c); return c.send({ t: 'namen', namen: s.teams.map(t => t.naam) }); }
   if (d.t === 'hallo') {
     const pid = String(d.pid || '').slice(0, 40), naam = String(d.naam || '').replace(/\s+/g, ' ').trim().slice(0, 16);
