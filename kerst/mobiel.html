@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Loock &amp; Luister</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b3a3c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='19' r='12' fill='%23c4162f'/%3E%3Crect x='13' y='3' width='6' height='6' rx='1.5' fill='%23ffd978'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Sansita+Swashed:wght@700;800&display=swap">
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body class="mob">
+<div id="lijnstatus" role="status" hidden></div>
+
+<main id="aanmelden">
+  <h1>Loock <span>&amp;</span> Luister</h1>
+  <form id="f-aan">
+    <label id="codeveld" hidden>Code op de tv<input id="m-code" maxlength="4" autocapitalize="characters" autocomplete="off"></label>
+    <label>Hoe heet je?<input id="m-naam" maxlength="16" autocomplete="given-name" enterkeyhint="done"></label>
+    <p>Bij wie hoor je?</p>
+    <div class="keus">
+      <button type="submit" class="t0" value="0">De Sherloocks</button>
+      <button type="submit" class="t1" value="1">De Loockomotieven</button>
+    </div>
+    <p id="m-fout" role="alert"></p>
+  </form>
+</main>
+
+<main id="spel" hidden></main>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="mobiel.js"></script>
+</body>
+</html>

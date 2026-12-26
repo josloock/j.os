@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Loock &amp; Luister</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='19' r='12' fill='%23c4162f'/%3E%3Crect x='13' y='3' width='6' height='6' rx='1.5' fill='%23ffd978'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Sansita+Swashed:wght@700;800&display=swap">
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body class="tv" data-fase="lobby">
+
+<svg class="land" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <g id="den"><path d="M0-150 34-92H18L52-44H28L64 6H-64L-28-44H-52L-18-92H-34Z"/><path d="M0-150 34-92H18L52-44H28L64 6H8L14-44 2-92Z" fill="#000" opacity=".16"/><rect x="-7" y="6" width="14" height="16" fill="#4b2b20"/><path d="M0-150 14-126 4-120-6-128-14-126ZM-18-92H-34L-24-108-10-96ZM-28-44H-52L-38-62-20-50Z" fill="#f4fbfa"/></g>
+    <g id="huis"><path d="M0-62H96V0H0Z" fill="#7d2434"/><path d="M62-62H96V0H62Z" fill="#5d1927"/><path d="M-12-58 30-106H74L108-58Z" fill="#f4fbfa"/><path d="M74-106 108-58H70L44-106Z" fill="#cfe5e6"/><path d="M12-46H30V-22H12ZM38-46H56V-22H38Z" fill="#ffd978"/><path d="M72-38H86V0H72Z" fill="#2b0d14"/><path d="M21-46V-22M47-46V-22M12-34H30M38-34H56" stroke="#7d2434" stroke-width="2"/></g>
+  </defs>
+  <path d="M0 260C200 170 380 220 560 250S960 130 1180 200 1480 250 1600 190V500H0Z" fill="#2f7a78"/>
+  <g fill="#1c5a55"><use href="#den" x="150" y="262"/><use href="#den" x="215" y="270"/><use href="#den" x="1330" y="250"/><use href="#den" x="1400" y="262"/><use href="#den" x="1090" y="222"/></g>
+  <path d="M0 330C260 250 460 330 700 320S1160 250 1600 320V500H0Z" fill="#9fcfd0"/>
+  <use href="#huis" x="330" y="318"/><use href="#huis" x="1190" y="306"/>
+  <g fill="#17493f"><use href="#den" x="60" y="352"/><use href="#den" x="480" y="350"/><use href="#den" x="1530" y="350"/><use href="#den" x="1120" y="330"/></g>
+  <path d="M0 410C320 340 620 420 860 390S1340 350 1600 400V500H0Z" fill="#f4fbfa"/>
+</svg>
+<div class="sneeuw" aria-hidden="true"></div>
+
+<header>
+  <h1>Loock <span>&amp;</span> Luister</h1>
+  <p id="netstatus" role="status"></p>
+  <nav>
+    <button id="b-qr" class="klein">Meedoen</button>
+    <button id="b-liedjes" class="klein">Liedjes</button>
+    <button id="b-vol" class="klein">Volledig scherm</button>
+    <button id="b-stop" class="klein">Stoppen</button>
+  </nav>
+</header>
+
+<main>
+  <section class="team" id="team0"></section>
+
+  <section class="toneel">
+    <div class="lijst">
+      <div id="clip"></div>
+      <div class="gordijn" id="gordijn">
+        <i></i><i></i>
+        <div class="voordoek" id="voordoek"></div>
+      </div>
+      <div class="valletje" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="team" id="team1"></section>
+</main>
+
+<section class="balk" aria-live="polite">
+  <p id="tekst"></p>
+  <div id="knoppen"></div>
+</section>
+
+<section class="slingers">
+  <div class="slinger groot" id="slinger-a"></div>
+  <div class="slinger smal" id="slinger-b"></div>
+</section>
+
+<section class="lobby" id="lobby">
+  <div class="affiche">
+    <p class="onder">De kerst-editie van de familie Loock</p>
+    <p class="uitleg">Kijk naar de clip, luister mee en hang het lied op de goede plek in jullie slinger. De eerste met <b id="doel-tekst">10</b> kaarten wint.</p>
+    <form id="opties">
+      <fieldset><legend>Welke liedjes?</legend>
+        <label><input type="radio" name="set" value="kerst" checked><span>Alleen kerst</span></label>
+        <label><input type="radio" name="set" value="mix"><span>Kerst en hits</span></label>
+        <label><input type="radio" name="set" value="hits"><span>Alleen hits</span></label></fieldset>
+      <fieldset><legend>Wanneer gaat het gordijn open?</legend>
+        <label><input type="radio" name="clip" value="direct" checked><span>Meteen, clip en muziek</span></label>
+        <label><input type="radio" name="clip" value="later"><span>Pas na het antwoord</span></label></fieldset>
+      <fieldset><legend>Hoeveel kaarten om te winnen?</legend>
+        <label><input type="radio" name="doel" value="5"><span>5, kort</span></label>
+        <label><input type="radio" name="doel" value="7"><span>7</span></label>
+        <label><input type="radio" name="doel" value="10" checked><span>10, hele avond</span></label></fieldset>
+    </form>
+  </div>
+  <div class="meedoen">
+    <div class="qr" id="qr"></div>
+    <p>Scan met je telefoon</p>
+    <p class="code">Code <b id="code"></b></p>
+  </div>
+  <div class="ploegen">
+    <div class="ploeg t0"><input id="naam0" maxlength="22" aria-label="Naam van team 1"><ul id="spelers0"></ul></div>
+    <div class="ploeg t1"><input id="naam1" maxlength="22" aria-label="Naam van team 2"><ul id="spelers1"></ul></div>
+    <button id="b-namen">Andere teamnamen</button>
+    <button id="b-start" class="hoofd">Begin het spel</button>
+  </div>
+</section>
+
+<dialog id="d-qr"><h2>Nog iemand meedoen?</h2><div class="qr" id="qr2"></div><p class="code">Code <b id="code2"></b></p><form method="dialog"><button class="hoofd">Terug naar het spel</button></form></dialog>
+
+<dialog id="d-liedjes">
+  <h2>Liedjes</h2>
+  <p id="telling"></p>
+  <h3>Clips testen</h3>
+  <p>YouTube blokkeert soms een clip. De test speelt alles kort af zonder geluid en slaat over wat niet werkt. Het gordijn blijft dicht, dus er wordt niets verklapt.</p>
+  <button id="b-test" type="button">Test alle clips</button> <span id="teststand" role="status"></span>
+  <h3>Eigen lied toevoegen</h3>
+  <form id="f-lied">
+    <label>YouTube-link<input id="l-link" required placeholder="https://www.youtube.com/watch?v=…"></label>
+    <label>Titel<input id="l-titel" required maxlength="60"></label>
+    <label>Artiest<input id="l-artiest" required maxlength="60"></label>
+    <label>Jaar<input id="l-jaar" required inputmode="numeric" pattern="(19|20)[0-9]{2}" maxlength="4"></label>
+    <button type="submit">Voeg toe</button>
+    <p id="l-fout" role="alert"></p>
+  </form>
+  <ul id="eigen"></ul>
+  <form method="dialog"><button class="hoofd">Klaar</button></form>
+</dialog>
+
+<dialog id="d-stop"><h2>Dit spel stoppen?</h2><p>De slingers worden leeggehaald. De spelers blijven aangemeld.</p><form method="dialog"><button value="nee" class="hoofd">Speel verder</button> <button value="ja">Stop het spel</button></form></dialog>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="liedjes.js"></script>
+<script src="spel.js"></script>
+<script src="tv.js"></script>
+</body>
+</html>
