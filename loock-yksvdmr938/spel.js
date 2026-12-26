@@ -5,10 +5,14 @@
 
   // Speciale rondes. In de slinger krijgen beide teams ze direct na elkaar, zodat het eerlijk blijft.
   const SPECIAAL = {
-    blind: { naam: 'Blinde Loock', uitleg: 'Alleen luisteren. Het gordijn blijft dicht.' },
-    stil: { naam: 'Stille Loock', uitleg: 'Alleen kijken. Het geluid gaat uit.' },
-    sloom: { naam: 'Slome Loock', uitleg: 'De clip speelt op halve snelheid.' },
-    lockdown: { naam: 'Loockdown', uitleg: 'Tien tellen om te kiezen. Daarna gaat alles op slot.' }
+    blind: { naam: 'Blinde Loock', uitleg: 'Alleen luisteren. Het gordijn blijft dicht.',
+      eerst: ['Je hoort het lied, maar het gordijn blijft dicht.', 'Goed luisteren dus. Kiezen doe je zoals altijd.'] },
+    stil: { naam: 'Stille Loock', uitleg: 'Alleen kijken. Het geluid gaat uit.',
+      eerst: ['Je ziet de clip, maar je hoort niets.', 'Let op de kleding en de kapsels. Kiezen doe je zoals altijd.'] },
+    sloom: { naam: 'Slome Loock', uitleg: 'De clip speelt op halve snelheid.',
+      eerst: ['Het lied en de clip gaan op halve snelheid.', 'Herken je het nog? Kiezen doe je zoals altijd.'] },
+    lockdown: { naam: 'Loockdown', uitleg: 'Tien tellen om te kiezen. Daarna gaat alles op slot.',
+      eerst: ['Zodra de clip begint, heb je tien tellen om te kiezen.', 'Daarna telt wat er staat. Snel zijn dus.'] }
   };
   function specialVan(s) {
     const l = s.specials || []; if (!l.length) return null;
@@ -44,7 +48,7 @@
 
   // liedjes: { sleutel: {titel, artiest, jaar} }, stapel: geschudde sleutels
   function start(s, liedjes, stapel, doel, specials = []) {
-    s.soort = 'slinger'; s.specials = specials; s.log = [];
+    s.soort = 'slinger'; s.specials = specials; s.geweest = []; s.log = [];
     s.doel = doel; s.stapel = stapel.slice(); s.gespeeld = [];
     s.beurt = Math.random() < .5 ? 0 : 1; s.ronde = 1; s.winnaar = null; s.melding = '';
     s.teams.forEach(t => { t.sterren = START_STERREN; t.kaarten = [pak(s)]; });
@@ -58,6 +62,9 @@
   function naarKlaar(s) {
     s.fase = 'klaar'; s.lied = null; s.plek = null; s.tegen = null; s.uitslag = null; s.pauze = false;
     s.special = specialVan(s);
+    // De eerste keer in een spel krijgt een speciale ronde een grote uitleg.
+    s.eerste = !!s.special && !(s.geweest || []).includes(s.special);
+    if (s.eerste) s.geweest = [...(s.geweest || []), s.special];
   }
 
   function past(s, liedjes, team, plek, jaar) {
@@ -100,7 +107,7 @@
      Iedereen kiest een jaartal. Elk jaar ernaast is een punt, de laagste score wint.
      Een gokker is een speler (soort 'solo') of een heel team (soort 'team', met id 't0' en 't1'). */
   function startGok(s, soort, gokkers, stapel, rondes, specials = []) {
-    s.soort = soort; s.specials = specials; s.log = []; s.rondes = rondes; s.winnaars = []; s.winnaar = null;
+    s.soort = soort; s.specials = specials; s.geweest = []; s.log = []; s.rondes = rondes; s.winnaars = []; s.winnaar = null;
     s.stapel = stapel.slice(); s.gespeeld = []; s.ronde = 1; s.melding = ''; s.gokkers = [];
     gokkers.forEach(g => bijGokker(s, g.id, g.naam)); naarKlaar(s); schoon(s);
   }
@@ -278,11 +285,14 @@
     return false;
   }
 
+  // De uitleg van een speciale ronde die voor het eerst langskomt, anders null.
+  const eersteKeer = s => s.fase === 'klaar' && s.special && s.eerste ? SPECIAAL[s.special].eerst : null;
+
   // Wat telefoons mogen zien: het lopende lied en de gokken van anderen zitten er pas bij de onthulling in.
   function zicht(s, liedjes, spelers, wie = null) {
     const kaart = k => { const l = liedjes[k]; return { jaar: l.jaar, titel: l.titel, artiest: l.artiest }; };
     return {
-      soort: s.soort, special: s.special && ['klaar', 'raden', 'uitdaging'].includes(s.fase) ? SPECIAAL[s.special] : null,
+      soort: s.soort, special: s.special && ['klaar', 'raden', 'uitdaging'].includes(s.fase) ? { ...SPECIAAL[s.special], eerst: eersteKeer(s) } : null,
       fase: s.fase, beurt: s.beurt, ronde: s.ronde, doel: s.doel, plek: s.plek, tegen: s.tegen, melding: s.melding,
       winnaar: s.fase === 'einde' ? s.winnaar : null, pauze: s.pauze,
       teams: s.teams.map((t, i) => ({
@@ -301,5 +311,5 @@
     };
   }
 
-  root.Spel = { nieuw, start, actie, zicht, past, meng, startGok, bijGokker, gokActie, ranglijst, hoogtepunten, naamVan, en, SPECIAAL, KOOPPRIJS, MAX_STERREN, GEEN_GOK };
+  root.Spel = { nieuw, start, actie, zicht, past, meng, startGok, bijGokker, gokActie, ranglijst, hoogtepunten, naamVan, en, eersteKeer, SPECIAAL, KOOPPRIJS, MAX_STERREN, GEEN_GOK };
 })(typeof window === 'undefined' ? module.exports : window);

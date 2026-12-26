@@ -121,7 +121,8 @@ function slinger(kies, mijn) {
 
 const punten = n => n === 1 ? '1 punt' : n + ' punten';
 const ernaast = n => n === 0 ? 'Precies goed!' : n === 1 ? '1 jaar ernaast' : n + ' jaar ernaast';
-const speciaal = () => z.special ? `<p class="speciaal"><b>${esc(z.special.naam)}</b> ${esc(z.special.uitleg)}</p>` : '';
+const speciaal = () => !z.special ? '' : z.special.eerst ? `<div class="speciaal eerst"><i>Nieuw: een speciale ronde</i><b>${esc(z.special.naam)}</b>${z.special.eerst.map(r => `<p>${esc(r)}</p>`).join('')}</div>`
+  : `<p class="speciaal"><b>${esc(z.special.naam)}</b> ${esc(z.special.uitleg)}</p>`;
 const hulp = '<button id="hulp" aria-label="Zo werkt het">?</button>';
 const verder = tekst => `<button data-actie="volgende" class="hoofd" ${Date.now() < vrij ? 'disabled' : ''}>${tekst}</button>`;
 const rang = l => `<ol class="rang">${l.map(g => `<li class="${g.ik ? 'ik' : ''}"><i>${g.plaats}</i><span>${esc(g.naam)}</span><b>${g.punten}</b></li>`).join('')}</ol>`;
@@ -131,7 +132,7 @@ const hoogtepunten = () => z.hoogtepunten?.length ? `<dl>${z.hoogtepunten.map(([
 function gokScherm() {
   const g = z.gok, ik = g.stand.find(x => x.ik), samen = soort === 'team', l = z.uitslag;
   if (!ik) return ['<p class="groot">Je doet zo mee.</p>', ''];
-  if (z.fase === 'klaar') return [`<h1>Ronde ${z.ronde} van ${g.rondes}</h1>${speciaal() || '<p class="groot">Ogen op de tv. De clip start vanzelf.</p>'}${rang(g.stand)}`, ''];
+  if (z.fase === 'klaar') return [`<h1>Ronde ${z.ronde} van ${g.rondes}</h1>${speciaal()}<p class="groot">Ogen op de tv. De clip start vanzelf.${z.special ? ' <b class="klok" id="klok"></b>' : ''}</p>${rang(g.stand)}`, ''];
   if (z.fase === 'raden' && ik.vast) {
     const nog = g.stand.filter(x => !x.vast).map(x => esc(x.naam));
     return [`<h1>Staat vast</h1><div class="kaart reuze vast"><b>${g.mijn}</b><span>${samen ? 'Jullie gok' : 'Jouw gok'}</span></div><p>${nog.length ? `Nog aan het denken: ${nog.length > 6 ? nog.length + ' spelers' : Spel.en(nog)}. ` : ''}<b class="klok" id="klok"></b></p>`, knop('los', 'Toch aanpassen')];

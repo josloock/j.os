@@ -45,7 +45,7 @@ button.klein{min-height:0;padding:.35em .8em;font-size:.82em;border-width:1px}
 .team ul{display:flex;flex-wrap:wrap;gap:.1em .8em}#team0 ul{justify-content:flex-end}
 .weg{opacity:.45}
 
-.toneel{height:100%;aspect-ratio:16/9;max-height:calc(var(--u)*56);align-self:center}
+.toneel{position:relative;height:100%;aspect-ratio:16/9;max-height:calc(var(--u)*56);align-self:center}
 .lijst{position:relative;height:100%;border-radius:calc(var(--u)*1.2);overflow:hidden;background:#000;box-shadow:0 0 0 calc(var(--u)*.9) #6b3a22,0 0 0 calc(var(--u)*1.2) #3c1d10,0 calc(var(--u)*2.4) 0 calc(var(--u)*-.2) rgba(0,0,0,.3)}
 .lijst iframe,#clip{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
 .gordijn{position:absolute;inset:0}
@@ -255,6 +255,7 @@ dialog button:hover:not(:disabled){background:rgba(28,21,18,.08)}
 .mob header.solo{background:var(--lamp)}.keus .solo{--t:var(--lamp)}
 #hulp{flex:none;width:44px;min-height:44px;padding:0;border-radius:50%;background:none;color:var(--inkt);border-color:rgba(28,21,18,.4);font-size:20px}
 .speciaal{background:var(--k4);color:#fff;border-radius:14px;padding:12px 16px}.speciaal b{display:block;font:800 26px/1.1 var(--kop)}
+.speciaal.eerst{padding:18px 20px;font-size:19px;display:grid;gap:8px}.speciaal.eerst p{margin:0}.speciaal.eerst i{font-style:normal;font-weight:700;color:var(--lamp);font-size:16px}.speciaal.eerst b{font-size:38px}
 .klok:not(:empty){color:var(--lamp);font-weight:800}
 .mob .kaart.reuze.vast{background:var(--lucht2)}
 .mob .rang{background:color-mix(in srgb,var(--lucht) 60%,transparent);border-radius:14px;padding:12px 16px;font-size:18px}

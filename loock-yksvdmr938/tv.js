@@ -14,7 +14,7 @@ const NAMEN = [
   ['De Loockalen', 'De Bloockfluiten'], ['De Goudloockjes', 'De Loockrollen']
 ];
 // Tijden in tellen. WACHT: zo lang blijft de uitkomst minstens staan, ook als iemand dubbel tikt (in ms).
-const TIJD_UITDAGEN = 20, TIJD_KIEZEN = 45, TIJD_GOK = 60, TIJD_LOCKDOWN = 10, WACHT = 2200, WACHT_GOK = 4000;
+const TIJD_UITDAGEN = 20, TIJD_KIEZEN = 45, TIJD_GOK = 60, TIJD_LOCKDOWN = 10, TIJD_UITLEG = 15, WACHT = 2200, WACHT_GOK = 4000;
 
 /* ---------- liedjes ---------- */
 let eigen = bewaar.lees('eigen', []);
@@ -281,7 +281,7 @@ function zetTerug() {
 // Hoe lang heeft iedereen? null: geen klok. In een clipronde loopt de klok pas als de clip speelt.
 function tijd() {
   if (s.fase === 'uitdaging') return s.tegen ? TIJD_KIEZEN : TIJD_UITDAGEN;
-  if (isGok() && s.fase === 'klaar') return s.special ? 7 : 4;
+  if (isGok() && s.fase === 'klaar') return Spel.eersteKeer(s) ? TIJD_UITLEG : s.special ? 7 : 4;
   if (s.fase === 'raden' && clipLoopt) return s.special === 'lockdown' ? TIJD_LOCKDOWN : isGok() ? TIJD_GOK : null;
   return null;
 }
@@ -395,6 +395,14 @@ function tekenTeam(i) {
     <ul>${wie.map(p => `<li class="${p.aan ? '' : 'weg'}">${esc(p.naam)}</li>`).join('')}</ul>`;
 }
 
+// Komt een speciale ronde voor het eerst langs, dan hangt de uitleg groot voor het gordijn.
+function tekenUitlegkaart() {
+  const regels = Spel.eersteKeer(s), k = $('nieuwronde');
+  const h = regels ? `<div><p>Nieuw: een speciale ronde</p><strong>${Spel.SPECIAAL[s.special].naam}</strong>${regels.map(r => `<p>${r}</p>`).join('')}</div>` : '';
+  if (k.dataset.h !== h) { k.innerHTML = h; k.dataset.h = h; }
+  k.hidden = !regels;
+}
+
 function tekenDoek() {
   const T = s.teams[s.beurt], vast = $('voordoek').classList.contains('vast');
   let h = '';
@@ -418,7 +426,7 @@ function tekenDoek() {
 const knop = (type, tekst, hoofd) => `<button data-actie="${type}" class="${hoofd ? 'hoofd' : ''}" ${type === 'volgende' && nogWachten() > 0 ? 'disabled' : ''}>${tekst}</button>`;
 const chip = () => bezig() && s.special ? `<em class="chip">${Spel.SPECIAAL[s.special].naam}</em> ` : '';
 function gokTekst(over) {
-  if (s.fase === 'klaar') return [`Ronde ${s.ronde} van ${s.rondes}. De clip start over ${over} ${over === 1 ? 'tel' : 'tellen'}.`, knop('draai', 'Start nu', 1)];
+  if (s.fase === 'klaar') return [`${Spel.eersteKeer(s) ? 'Lees even mee' : `Ronde ${s.ronde} van ${s.rondes}`}. De clip start over ${over} ${over === 1 ? 'tel' : 'tellen'}.`, knop('draai', 'Start nu', 1)];
   if (s.fase === 'raden') {
     const zonder = s.soort === 'team' ? s.gokkers.filter((g, i) => !g.vast && !spelers.some(p => p.team === i && p.aan)) : [];
     return [`${chip()}Uit welk jaar komt dit? ${s.soort === 'team' ? 'Overleg zachtjes.' : 'Kies op je telefoon.'} ${deadline ? `<b>Nog ${over} tellen.</b>` : ''}`,
@@ -436,7 +444,7 @@ function tekenTekst() {
   if (s.fase === 'einde') return;
   if (isGok()) [t, k] = gokTekst(over);
   else if (s.fase === 'klaar') {
-    t = `<b>${A}</b>, start de clip op je telefoon.`;
+    t = Spel.eersteKeer(s) ? `Lees even mee. <b>${A}</b>, start de clip als iedereen het snapt.` : `<b>${A}</b>, start de clip op je telefoon.`;
     k = (s.teams[a].sterren >= Spel.KOOPPRIJS ? knop('koop', 'Koop een kaart, 3 sterren') : '') + knop('draai', 'Start de clip', 1);
   } else if (s.fase === 'raden') {
     t = chip() + (deadline ? `<b>Nog ${over} tellen.</b> ` : '') + (s.plek === null ? `<b>${A}</b>, uit welk jaar komt dit? Kies een lampje in de slinger.` : `<b>${A}</b>, zeker weten? Noem ook titel en artiest voor een ster.`);
@@ -491,7 +499,8 @@ function teken() {
     if (isGok()) { gokSlinger($('slinger-a')); $('slinger-b').innerHTML = ''; }
     else { slinger($('slinger-a'), s.beurt, true); slinger($('slinger-b'), 1 - s.beurt, false); }
   }
-  tekenDoek(); tekenOpening();
+  if (s.fase !== 'onthulling') document.querySelectorAll('.stempel').forEach(d => d.remove()); // het oude jaartal mag niet over de nieuwe ronde heen
+  tekenDoek(); tekenUitlegkaart(); tekenOpening();
   $('b-stop').hidden = $('b-qr').hidden = $('b-terug').hidden = s.fase === 'lobby'; $('b-terug').disabled = !terug.length;
   $('b-liedjes').hidden = $('b-intro').hidden = $('b-reset').hidden = s.fase !== 'lobby';
 }
