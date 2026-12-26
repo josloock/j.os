@@ -52,6 +52,7 @@ const isGok = () => s.soort !== 'slinger';
   }
 }
 function opslaan() { bewaar.zet('stand', { s, spelers, code, opties, tijd: Date.now() }); }
+opslaan(); // meteen: ververst iemand de tv, dan blijft de code op de telefoons kloppen
 
 /* ---------- YouTube ---------- */
 let yt = null, ytKlaar = false, ytFout = false, nu = null, open = false, clipLoopt = false, gordijnTimer = 0, startTimer = 0, wachtend = null, test = null, missers = 0, weigert = '';
@@ -471,7 +472,7 @@ function tekenFinale() {
   const stand = solo ? rang(r, 0, 8) + (r.length > 8 ? `<p>En nog ${r.length - 8}.</p>` : '')
     : `<div class="eindstand">${s.teams.map((t, i) => { const n = gok ? s.gokkers[i].punten : t.kaarten.length; return `<p class="t${i}"><span>${esc(t.naam)}</span><b>${n}</b> ${gok ? n === 1 ? 'punt' : 'punten' : n === 1 ? 'kaart' : 'kaarten'}</p>`; }).join('')}</div>`;
   const h = `<p class="kop">${gelijk ? esc(s.melding) || 'Niemand hoeft af te wassen' : solo ? wint.length > 1 ? 'Samen de beste Loock van kerst' : 'De beste Loock van kerst' : 'De winnaar van kerst'}</p>
-    <h2 style="--l:${naam.length < 19 ? naam.length : Math.max(16, ...naam.split(' ').map(w => w.length))};--t:${solo || gelijk ? 'var(--lamp)' : `var(--t${gok ? +s.winnaars[0][1] : s.winnaar})`}">${esc(naam)}</h2>${stand}
+    <h2 style="--l:${naam.length < 19 ? naam.length : Math.max(18, naam.length > 28 ? Math.ceil(naam.length / 2) + 4 : 0, ...naam.split(' ').map(w => w.length))};--t:${solo || gelijk ? 'var(--lamp)' : `var(--t${gok ? +s.winnaars[0][1] : s.winnaar})`}">${esc(naam)}</h2>${stand}
     <dl>${Spel.hoogtepunten(s, L).map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
     <button id="b-opnieuw" class="hoofd">Nog een keer</button>`;
   if ($('uitslag').dataset.h !== h) { $('uitslag').innerHTML = h; $('uitslag').dataset.h = h; }

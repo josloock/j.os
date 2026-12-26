@@ -7,6 +7,7 @@ const zet = (k, v) => { try { localStorage.setItem('llm-' + k, v); } catch {} };
 let pid = lees('pid'); if (!pid) { pid = Array.from(crypto.getRandomValues(new Uint8Array(12)), n => n.toString(36)).join(''); zet('pid', pid); }
 let code = location.hash.slice(1).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 let naam = lees('naam') || '', team = null, wil = false;
+let zoek = 0; // hoe vaak we de tv niet konden vinden
 let peer = null, lijn = null, klokje = 0, gemist = 0, poging = 0, sinds = 0, tik = null, nummer = 0, z = null, eind = 0, vorige = '';
 // soort: welk spel, vak: het gekozen tijdvak, schermSinds: wanneer dit scherm kwam, vrij: vanaf wanneer je door mag
 let soort = 'slinger', vak = null, jaren = [1940, 2030], schermSinds = 0, vrij = 0, vrijTimer = 0;
@@ -37,6 +38,7 @@ function verbind() {
       gemist = 0;
       if (d.t === 'pong' && d.n && d.n === tik?.n) tik = null;
       if (d.t === 'namen') {
+        if (zoek) { zoek = 0; $('m-fout').textContent = ''; $('codeveld').hidden = $('m-code').value.toUpperCase().trim() === code; }
         soort = d.soort || 'slinger'; const solo = soort === 'solo';
         document.querySelectorAll('.keus button[value]').forEach((b, i) => { if (b.id !== 'm-solo') b.textContent = d.namen[i]; b.hidden = solo; });
         $('m-solo').hidden = !solo; $('m-wie').hidden = solo;
@@ -60,10 +62,11 @@ function verbind() {
       clearTimeout(klokje); wil = false; peer = null; p.destroy(); balk();
       $('aanmelden').hidden = false; $('spel').hidden = true; $('codeveld').hidden = false;
       $('m-fout').textContent = 'Geen spel gevonden met deze code. Kijk of het spel op de tv openstaat en controleer de code.';
+      if (zoek++ < 100) plan(3000); // misschien is de tv nog niet klaar: blijf zoeken
     } else kwijt();
   });
 }
-function kwijt() { lijn = null; if (wil) plan(Math.min(5000, 700 + 600 * poging++)); else clearTimeout(klokje); }
+function kwijt() { lijn = null; if (wil) plan(Math.min(5000, 700 + 600 * poging++)); else if (code.length === 4 && zoek++ < 100) plan(3000); else clearTimeout(klokje); }
 // Drie keer geen antwoord: dan is de lijn echt weg.
 setInterval(() => { if (!lijn?.open) return; if (++gemist > 3) verbind(); else lijn.send({ t: 'ping' }); }, 4000);
 document.addEventListener('visibilitychange', () => {
@@ -87,7 +90,7 @@ $('f-aan').addEventListener('submit', e => {
   const oud = code; naam = $('m-naam').value.replace(/\s+/g, ' ').trim(); code = $('m-code').value.toUpperCase().trim();
   if (code.length !== 4) { $('m-fout').textContent = 'Vul de vier letters in die op de tv staan.'; $('m-code').focus(); return; }
   if (!naam) { $('m-fout').textContent = 'Vul eerst je naam in.'; $('m-naam').focus(); return; }
-  $('m-fout').textContent = ''; team = soort === 'solo' ? null : +(e.submitter?.value || 0); zet('naam', naam);
+  zoek = 0; $('m-fout').textContent = ''; team = soort === 'solo' ? null : +(e.submitter?.value || 0); zet('naam', naam);
   wil = true; sinds = Date.now(); $('aanmelden').hidden = true; $('spel').hidden = false;
   $('spel').innerHTML = '<p class="groot">Even verbinden…</p>'; vorige = '';
   wakker();
