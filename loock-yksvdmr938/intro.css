@@ -1,0 +1,126 @@
+/* ---------- titel met kijkende ogen ---------- */
+.ll{display:inline-block;white-space:nowrap}
+.ll>*{display:inline-block;font-style:normal;animation:golf 1.983s calc(var(--i)*.09s) ease-in-out infinite}
+.ll .en{margin:0 .22em;color:var(--t1)}.ll .lu{color:var(--lamp)}
+.ll .oog{width:.52em;height:.56em;border-radius:50%;background:#fff;position:relative;margin:0 .015em;overflow:hidden;animation:knipper 5.3s infinite}
+.ll .oog::after{content:"";position:absolute;left:.13em;top:.14em;width:.27em;height:.29em;border-radius:50%;background:radial-gradient(circle at 66% 28%,#fff 0 17%,transparent 19%),#1c1512;animation:kijk 7.9s ease-in-out infinite}
+@keyframes golf{30%{transform:translateY(-.07em) rotate(-2deg)}60%{transform:none}}
+@keyframes knipper{0%,93%,100%{scale:1}96%{scale:1 .07}}
+@keyframes kijk{0%,14%,100%{translate:0}18%,34%{translate:-.12em .02em}38%,54%{translate:.12em .02em}58%,70%{translate:.06em .12em}74%,88%{translate:-.05em -.1em}}
+
+/* ---------- groot doek ---------- */
+.doek{position:absolute!important;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.doek>i{position:absolute;inset:0 50% 0 0;background:linear-gradient(transparent 60%,rgba(40,0,8,.55)),repeating-linear-gradient(90deg,var(--doek2) 0,var(--doek) 2.2%,#d32a41 4.5%,var(--doek) 7%,var(--doek2) 9.5%);transform:scaleX(0);transform-origin:0 0;transition:transform .7s cubic-bezier(.6,0,.3,1);box-shadow:0 0 40px rgba(0,0,0,.5)}
+.doek>i+i{inset:0 0 0 50%;transform-origin:100% 0}
+:is([data-intro=dicht],[data-intro=wissel],[data-doek=dicht]) .doek{pointer-events:auto}
+:is([data-intro=dicht],[data-intro=wissel],[data-doek=dicht]) .doek>i{transform:scaleX(1.002)}
+[data-intro=open] .doek>i{transition-duration:2.2s;transform:scaleX(0)}
+
+/* ---------- intro ---------- */
+.intro,.introtitel{display:none}
+.tv[data-intro] :is(header,.lobby){visibility:hidden}
+.tv[data-intro] .intro{display:block;position:absolute;inset:0;z-index:2;overflow:hidden}
+.tv[data-intro] main{z-index:3!important}
+.tv[data-intro] .land{height:46%}
+.introtitel{position:absolute!important;z-index:7;left:0;right:0;top:calc(var(--u)*5);text-align:center;pointer-events:none;transition:transform 1.5s cubic-bezier(.5,0,.1,1),opacity .4s;font-family:var(--kop);font-weight:800;line-height:1.05}
+.tv[data-intro] .introtitel{display:block}
+.introtitel h2{font-size:min(calc(var(--u)*20),12vw);letter-spacing:-.005em}
+.introtitel .ll>*{text-shadow:0 .015em 0 #5a0714,0 .03em 0 #5a0714,0 .045em 0 #5a0714,0 .06em 0 #5a0714,0 .09em .08em rgba(0,0,0,.5);animation:plof .8s calc(var(--i)*.07s + .2s) cubic-bezier(.3,1.7,.5,1) backwards,golf 1.983s calc(var(--i)*.09s + 1.6s) ease-in-out infinite}
+.introtitel .ll .oog{box-shadow:0 .06em 0 #5a0714,0 .1em .08em rgba(0,0,0,.5);animation:plof .8s calc(var(--i)*.07s + .2s) cubic-bezier(.3,1.7,.5,1) backwards,knipper 4.7s 1.6s infinite}
+.introtitel p{font-size:calc(var(--u)*4);color:var(--lamp);margin-top:.95em;font-weight:700}
+.introtitel button{pointer-events:auto;font:800 calc(var(--u)*5)/1 var(--kop);padding:.6em 1.3em;border-radius:99px;margin-top:calc(var(--u)*4);animation:klop 1s ease-in-out infinite;box-shadow:0 0 0 0 rgba(255,217,120,.7)}
+[data-intro=dicht] .introtitel{transform:translateY(calc(50vh - 50% - var(--u)*8))}
+:is([data-intro=open],[data-intro=wissel]) .introtitel :is(p,button){display:none}
+[data-intro=wissel] .introtitel{opacity:0}
+@keyframes plof{from{translate:0 -70vh;rotate:-50deg}}
+@keyframes klop{50%{scale:1.06;box-shadow:0 0 0 calc(var(--u)*2.4) rgba(255,217,120,0)}}
+
+.lampjes{position:absolute;inset:0 0 auto;height:calc(var(--u)*9)}
+.lampjes svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lampjes path{fill:none;stroke:#0a2324;stroke-width:3}
+.lampjes i{position:absolute;width:calc(var(--u)*1.7);height:calc(var(--u)*2.3);margin-left:calc(var(--u)*-.85);border-radius:45% 45% 50% 50%/30% 30% 70% 70%;background:var(--c);box-shadow:0 0 calc(var(--u)*2.2) var(--c);animation:lonk 1.983s calc(var(--n)*-.496s) steps(1) infinite}
+@keyframes lonk{50%{opacity:.28;box-shadow:none}}
+
+.stralen i{position:absolute;top:-8%;width:calc(var(--u)*46);height:125%;background:linear-gradient(rgba(255,226,150,.4),rgba(255,226,150,0) 82%);clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);transform-origin:50% 0;filter:blur(calc(var(--u)*.7));animation:zoek 6s ease-in-out infinite alternate}
+.stralen i:nth-child(1){left:4%}.stralen i:nth-child(2){left:38%;animation-duration:7.7s;animation-delay:-3s}.stralen i:nth-child(3){right:3%;animation-duration:5.3s;animation-delay:-2s}
+@keyframes zoek{from{rotate:-24deg}to{rotate:24deg}}
+
+.komeet{position:absolute;top:16%;left:-14%;width:calc(var(--u)*22);height:3px;border-radius:9px;background:linear-gradient(90deg,transparent,#fff);rotate:14deg;animation:komeet 7s 3s linear infinite backwards}
+@keyframes komeet{0%{translate:0;opacity:1}22%,100%{translate:150vw 38vw;opacity:0}}
+
+.noot{position:absolute;bottom:-12%;font:400 calc(var(--u)*var(--g))/1 var(--lees);color:var(--c);animation:zweef var(--d) var(--w) linear infinite backwards}
+@keyframes zweef{to{translate:calc(var(--u)*var(--x)) -125vh;rotate:var(--r)}}
+
+.foto{display:none}
+[data-foto=aan] .foto{display:block;position:absolute;left:calc(50% - var(--u)*83);top:calc(var(--u)*32);width:calc(var(--u)*77);transform-origin:50% calc(var(--u)*-26);animation:schommel 4.4s ease-in-out infinite alternate}
+.foto svg{position:absolute;left:0;bottom:calc(100% - var(--u)*1);width:100%;height:calc(var(--u)*30);overflow:visible}
+.foto line{stroke:#e9bd86;stroke-width:.7}
+.foto .rand{position:relative;padding:calc(var(--u)*2.6);background:var(--k0);border-radius:calc(var(--u)*1.6);box-shadow:0 calc(var(--u)*1.4) calc(var(--u)*4) rgba(0,0,0,.45)}
+.foto .rand::before,.foto .rand::after{content:"";position:absolute;inset:calc(var(--u)*.1);background:radial-gradient(circle,#fff3bf 0 24%,var(--lamp) 26% 34%,transparent 38%) 0 0/calc(var(--u)*5) calc(var(--u)*2.45);animation:lonk .9918s steps(1) infinite}
+.foto .rand::after{background-position:calc(var(--u)*2.5) 0;animation-delay:-.4959s}
+.foto .beeld{position:relative;z-index:1;overflow:hidden;border-radius:calc(var(--u)*.6);aspect-ratio:1200/768;background:#000;outline:calc(var(--u)*.5) solid var(--room)}
+.foto img{display:block;width:100%;height:100%;object-fit:cover;animation:zoem 14s ease-in-out infinite alternate}
+.foto .beeld::after{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 44%,rgba(255,255,255,.55) 50%,transparent 56%);animation:glans 5s 3.4s ease-in-out infinite backwards;translate:90%}
+.foto .flits{position:absolute;inset:0;background:#fff;opacity:0}
+[data-intro=open] .foto .rand{animation:valnaar 1.5s .7s cubic-bezier(.3,1.35,.5,1) backwards}
+[data-intro=open] .foto .flits{animation:flits 1s 2.1s ease-out backwards}
+@keyframes schommel{from{rotate:-1.6deg}to{rotate:1.6deg}}
+@keyframes valnaar{from{translate:0 -120vh;rotate:-14deg}}
+@keyframes zoem{to{scale:1.09}}
+@keyframes glans{0%{translate:-90%}35%,100%{translate:90%}}
+@keyframes flits{0%{opacity:0}8%{opacity:1}100%{opacity:0}}
+
+.refrein{position:absolute;left:calc(50% + var(--u)*6);top:calc(var(--u)*69.8);padding:.3em .6em .35em;font:800 calc(var(--u)*4.9)/1.15 var(--kop);white-space:nowrap;background:var(--room);color:var(--inkt);border-radius:calc(var(--u)*1.6);box-shadow:0 calc(var(--u)*1) 0 rgba(6,28,30,.35)}
+.refrein span{display:inline-block;margin-right:.22em;animation:karaoke 3.967s calc(var(--i)*.4959s) infinite backwards}
+.refrein .g{color:var(--k0)}
+@keyframes karaoke{0%{scale:1}5%{scale:1.1;translate:0 -.1em;color:var(--k3);rotate:-3deg}16%{scale:1;translate:0;rotate:0deg}}
+#b-naar{position:absolute;left:calc(50% + var(--u)*58);top:calc(var(--u)*72.3);font-size:calc(var(--u)*2.9);padding:.75em 1.1em;box-shadow:0 calc(var(--u)*1) 0 rgba(6,28,30,.35)}
+.tv[data-intro=open] #b-naar{animation:opkom .6s 3.2s backwards}
+@keyframes opkom{from{opacity:0;translate:0 40px}}
+.tv[data-intro][data-fase=lobby][data-opening=aan] main{left:calc(50% + var(--u)*7);top:calc(var(--u)*33);bottom:auto;height:calc(var(--u)*34)}
+.tv[data-intro][data-fase=lobby]:not([data-foto=aan]) main{left:calc(50% - var(--u)*31);height:calc(var(--u)*35)}
+[data-intro]:not([data-foto=aan]) .refrein{left:calc(50% - var(--u)*32)}[data-intro]:not([data-foto=aan]) #b-naar{left:calc(50% + var(--u)*20)}
+.tv[data-intro] main .opening{display:none!important}
+
+/* ---------- de Loockomotief ---------- */
+.trein{display:none}
+[data-fase=lobby] .trein{display:block;animation:rijd 24s linear infinite;transform:translate(420px,466px)}
+.trein text{font:800 40px var(--kop);fill:#fff6e6;text-anchor:middle}
+.trein .wiel{animation:draai .9s linear infinite;transform-box:fill-box;transform-origin:center}
+.trein .wagen{animation:hobbel .4959s ease-in-out infinite alternate}
+.trein .stoom circle{fill:#f4fbfa;animation:stoom 2s calc(var(--n)*-.5s) ease-out infinite;transform-box:fill-box;transform-origin:center}
+.spoor{display:none}[data-fase=lobby] .spoor{display:block}
+@keyframes rijd{from{transform:translate(-720px,466px)}to{transform:translate(1680px,466px)}}
+@keyframes draai{to{transform:rotate(360deg)}}
+@keyframes hobbel{to{transform:translateY(-2.5px)}}
+@keyframes stoom{from{transform:scale(.4);opacity:.95}to{transform:translate(-90px,-80px) scale(2.4);opacity:0}}
+
+/* ---------- in het spel ---------- */
+.stempel{position:absolute;z-index:4;inset:0;display:grid;place-items:center;pointer-events:none}
+.stempel b{font:800 calc(var(--u)*11)/1 var(--kop);color:var(--c);background:var(--room);padding:.22em .5em;border:.07em solid var(--c);border-radius:.2em;rotate:-8deg;text-align:center;box-shadow:0 .08em 0 rgba(6,28,30,.4);animation:stempel 2.6s both}
+@keyframes stempel{0%{scale:4;opacity:0}10%{scale:.92;opacity:1}15%{scale:1.05}20%,82%{scale:1;opacity:1;translate:0}100%{scale:1;opacity:0;translate:0 -60px}}
+.toneel.mis .lijst{animation:schud .5s}
+@keyframes schud{20%{translate:-14px}40%{translate:12px}60%{translate:-8px}80%{translate:5px}}
+.team.beurt h2{animation:wip 1.6s ease-in-out infinite}
+@keyframes wip{50%{translate:0 -.09em;rotate:-1.2deg}}
+.kies .lamp:not(.gekozen){animation:lampklop 1.3s ease-in-out infinite}
+@keyframes lampklop{50%{box-shadow:0 0 0 calc(var(--u)*1.1) color-mix(in srgb,var(--lamp) 18%,transparent)}}
+.voordoek strong{animation:inplof .55s cubic-bezier(.3,1.7,.5,1)}
+@keyframes inplof{from{scale:.3;opacity:0}}
+#b-start:not(:disabled){position:relative;overflow:hidden}
+#b-start:not(:disabled)::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.75) 50%,transparent 58%);translate:90%;animation:glans 3.6s ease-in-out infinite}
+.ploeg.wissel{animation:wiebel .5s}
+@keyframes wiebel{25%{rotate:-2.5deg}60%{rotate:2deg}}
+
+@media(max-aspect-ratio:5/4){
+  .tv[data-intro] :is(header,.lobby){display:none!important}
+  .tv[data-intro][data-fase=lobby]{grid-template-rows:auto auto!important;align-content:start}
+  .tv[data-intro] .intro{position:relative;inset:auto;overflow:hidden;padding:calc(12vw + 70px) 18px 20px;display:flex;flex-direction:column;align-items:center;gap:22px}
+  .tv[data-intro][data-foto=aan] .foto{position:relative;left:auto;top:auto;width:100%;max-width:640px}
+  .tv[data-intro] .foto .rand{padding:12px}.foto .rand::before,.foto .rand::after{background-size:24px 11.6px}.foto .rand::after{background-position:12px 0}
+  .tv[data-intro] :is(.refrein,#b-naar){position:relative;left:auto;top:auto;width:auto;text-align:center}
+  .tv[data-intro][data-fase=lobby] :is(.refrein,#b-naar){left:auto}.refrein{font-size:min(32px,8vw)}#b-naar{font-size:20px}
+  .introtitel{top:44px}.introtitel p{font-size:20px}.introtitel button{font-size:26px;margin-top:24px}
+  .tv[data-intro][data-fase=lobby] main{position:relative!important;left:0!important;top:0!important;order:2;height:auto!important;padding:4px 18px 40px!important}
+  .noot{font-size:30px}.lampjes{height:44px}.lampjes i{width:10px;height:14px}
+}

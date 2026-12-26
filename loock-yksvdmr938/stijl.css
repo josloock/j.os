@@ -159,7 +159,7 @@ dialog button:hover:not(:disabled){background:rgba(28,21,18,.08)}
 
 /* ---------- telefoon ---------- */
 .mob #aanmelden{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:24px max(20px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-bottom));max-width:520px;margin:auto}
-.mob #aanmelden h1{font-size:52px}
+.mob #aanmelden h1{font-size:min(52px,12.2vw)}
 #f-aan{display:grid;gap:18px;font-size:19px;font-weight:700}
 #f-aan input{min-height:56px;font-size:22px;margin-top:6px}
 .keus{display:grid;gap:12px}

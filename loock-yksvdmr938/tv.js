@@ -86,9 +86,49 @@ window.onYouTubeIframeAPIReady = () => {
 // ABC, The Look of Love, vanaf het refrein. Klopt het moment niet, pas dan `vanaf` aan (in seconden).
 const OPENING = { clips: ['cNEdxZURTaI', '_WUoOGgzMos'], vanaf: 45 };
 let muziek = bewaar.lees('muziek', true), loopt = false, opening = 0;
+/* ---------- intro ---------- */
+// '' = geen intro, 'dicht' = doek dicht, 'open' = de show loopt, 'wissel' = op weg naar het beginscherm
+let intro = '';
+function zetIntro(v) { intro = v; if (v) document.body.dataset.intro = v; else delete document.body.dataset.intro; }
+function startShow() { if (intro !== 'dicht') return; muziek = true; bewaar.zet('muziek', true); zetIntro('open'); openingBij(); feest(); $('b-naar').focus({ preventScroll: true }); }
+function eindShow() { if (intro !== 'open') return; zetIntro('wissel'); setTimeout(() => { zetIntro(''); scrollTo(0, 0); }, 750); }
+// Even het doek dicht en erachter van scherm wisselen.
+function achterDoek(fn) {
+  if (document.body.dataset.doek) return;
+  document.body.dataset.doek = 'dicht';
+  setTimeout(() => { fn(); delete document.body.dataset.doek; }, 750);
+}
+// De foto staat versleuteld in de map. De sleutel zit in de link, na het #, en komt nooit op de server.
+async function laadFoto() {
+  const nieuw = location.hash.slice(1), sleutel = nieuw || bewaar.lees('foto', '');
+  if (!sleutel) return;
+  try {
+    const b = new Uint8Array(await (await fetch('foto.bin')).arrayBuffer());
+    const basis = await crypto.subtle.importKey('raw', new TextEncoder().encode(sleutel), 'PBKDF2', false, ['deriveKey']);
+    const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b.slice(0, 16), iterations: 600000 }, basis, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const d = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, k, b.slice(28));
+    $('foto').src = URL.createObjectURL(new Blob([d], { type: 'image/jpeg' })); await $('foto').decode();
+    document.body.dataset.foto = 'aan'; bewaar.zet('foto', sleutel);
+  } catch {}
+}
+function maakIntro() {
+  const kl = ['#ff6f61', '#ffd978', '#9adcf2', '#5fd08d', '#c58be0'], n = 26;
+  $('lampjes').innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0Q25 130 50 20Q75 130 100 0" vector-effect="non-scaling-stroke"/></svg>' + Array.from({ length: n }, (_, i) => {
+    const t = (i + .5) / n, h = t < .5 ? t * 2 : t * 2 - 1, [a, b, c] = t < .5 ? [0, 130, 20] : [20, 130, 0];
+    return `<i style="left:${(t * 100).toFixed(1)}%;top:${((1 - h) ** 2 * a + 2 * h * (1 - h) * b + h * h * c).toFixed(1)}%;--c:${kl[i % 5]};--n:${i % 4}"></i>`;
+  }).join('');
+  $('noten').innerHTML = Array.from({ length: 16 }, (_, i) => `<i class="noot" style="left:${(3 + i * 6.1).toFixed(1)}%;--g:${(4 + Math.random() * 5).toFixed(1)};--c:${kl[i % 5]};--d:${(7 + Math.random() * 7).toFixed(1)}s;--w:${(Math.random() * 9).toFixed(1)}s;--x:${(Math.random() * 24 - 12).toFixed(1)};--r:${Math.round(Math.random() * 90 - 45)}deg">${i % 2 ? '♪' : '♫'}</i>`).join('');
+}
+function stempel() {
+  const u = s.uitslag, [t, c] = u.goed ? ['Goed geloockt!', 'var(--k1)'] : u.tegenGoed ? ['Weggeloockt!', 'var(--k2)'] : ['Misgeloockt!', 'var(--k0)'];
+  const d = document.createElement('div'), T = document.querySelector('.toneel');
+  d.className = 'stempel'; d.innerHTML = `<b style="--c:${c}">${t}</b>`; T.append(d); setTimeout(() => d.remove(), 2700);
+  if (u.goed || u.tegenGoed) feest(); else { T.classList.add('mis'); setTimeout(() => T.classList.remove('mis'), 600); }
+}
+
 const klinkt = () => loopt && yt.getPlayerState() === YT.PlayerState.PLAYING;
 function openingBij() {
-  const wil = ytKlaar && s.fase === 'lobby' && muziek && !test && opening < OPENING.clips.length;
+  const wil = ytKlaar && s.fase === 'lobby' && muziek && intro !== 'dicht' && !test && opening < OPENING.clips.length;
   if (wil !== loopt) {
     loopt = wil;
     if (wil) { yt.unMute(); yt.setVolume(50); yt.loadVideoById({ videoId: OPENING.clips[opening], startSeconds: OPENING.vanaf }); }
@@ -162,7 +202,7 @@ function doe(a, team) {
   if (!Spel.actie(s, L, a, team)) return;
   if (s.fase !== vorige || a.type === 'tegen') klok(a);
   if (s.fase === 'onthulling' && vorige !== 'onthulling') {
-    geluid(s.uitslag.naar !== null);
+    geluid(s.uitslag.naar !== null); stempel();
     bewaar.zet('gehad', [...bewaar.lees('gehad', []).filter(k => k !== s.lied), s.lied].slice(-150));
   }
   if (s.fase === 'einde' && vorige !== 'einde') { geluid(true); feest(); }
@@ -251,7 +291,7 @@ function tekenDoek() {
   else if (vast) h = `<p>De clip start niet vanzelf.</p><button id="b-speel" class="hoofd">Start de clip</button><button id="b-defect">Ander lied</button>`;
   else if (opties.clip === 'later' && s.fase !== 'onthulling') h = `<div class="noten"><i></i><i></i><i></i><i></i><i></i></div><p>Luister goed</p>`;
   else h = `<p>Het gordijn gaat zo open</p>`;
-  $('voordoek').innerHTML = h;
+  if ($('voordoek').dataset.h !== h) { $('voordoek').innerHTML = h; $('voordoek').dataset.h = h; }
 }
 
 const knop = (type, tekst, hoofd) => `<button data-actie="${type}" class="${hoofd ? 'hoofd' : ''}">${tekst}</button>`;
@@ -302,7 +342,7 @@ function teken() {
   }
   tekenDoek(); tekenOpening();
   $('b-stop').hidden = $('b-qr').hidden = s.fase === 'lobby';
-  $('b-liedjes').hidden = s.fase !== 'lobby';
+  $('b-liedjes').hidden = $('b-intro').hidden = s.fase !== 'lobby';
 }
 
 /* ---------- knoppen ---------- */
@@ -317,17 +357,21 @@ document.addEventListener('click', e => {
   }
   else if (b.id === 'b-weer') { missers = 0; weigert = ''; if (nu) speel(nu); else tekenDoek(); }
   else if (b.id === 'b-defect') { markeer(clipVan(nu)); $('voordoek').classList.remove('vast'); s.fase === 'raden' ? doe({ type: 'defect' }, null) : tekenDoek(); }
+  else if (b.id === 'b-show') startShow();
+  else if (b.id === 'b-naar') eindShow();
+  else if (b.id === 'b-intro') { zetIntro('dicht'); openingBij(); }
   else if (b.id === 'b-muziek' || b.id === 'b-muziek2') muziekKnop();
   else if (b.id === 'b-opnieuw') naarLobby();
   else if (b.id === 'b-namen') {
     const nu = NAMEN.findIndex(n => n[0] === s.teams[0].naam);
     NAMEN[(nu + 1) % NAMEN.length].forEach((n, i) => { s.teams[i].naam = n; });
     opslaan(); teken(); stuurAllen();
+    document.querySelectorAll('.ploeg').forEach(p => { p.classList.remove('wissel'); void p.offsetWidth; p.classList.add('wissel'); });
   }
-  else if (b.id === 'b-start') {
-    const stapel = maakStapel(opties.set);
-    Spel.start(s, L, stapel, +opties.doel); geluid(true); bij();
-  }
+  else if (b.id === 'b-start') achterDoek(() => {
+    if (s.fase !== 'lobby') return;
+    Spel.start(s, L, maakStapel(opties.set), +opties.doel); geluid(true); bij();
+  });
   else if (b.id === 'b-vol') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
   else if (b.id === 'b-qr') $('d-qr').showModal();
   else if (b.id === 'b-liedjes') { tekenLiedjes(); $('d-liedjes').showModal(); }
@@ -337,6 +381,7 @@ document.addEventListener('click', e => {
 });
 // Een browser laat pas geluid horen na een klik: de eerste klik start dan alsnog de muziek.
 document.addEventListener('click', e => { if (loopt && !e.target.closest('#b-muziek,#b-muziek2') && !klinkt()) yt.playVideo(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !intro || e.target.closest?.('button,dialog')) return; e.preventDefault(); intro === 'dicht' ? startShow() : eindShow(); });
 $('d-stop').addEventListener('close', () => { if ($('d-stop').returnValue === 'ja') naarLobby(); });
 function naarLobby() { weigert = ''; missers = 0; opening = 0; s = Spel.nieuw(s.teams.map(t => t.naam)); klok(); stopClip(); bij(); }
 $('opties').addEventListener('change', e => { opties[e.target.name] = e.target.value; opslaan(); teken(); });
@@ -448,6 +493,8 @@ setInterval(() => { for (const c of [...lijnen.keys(), ...gasten]) if (Date.now(
   $('qr').innerHTML = $('qr2').innerHTML = svg; $('code').textContent = $('code2').textContent = code;
   document.querySelector('.sneeuw').innerHTML = Array.from({ length: 36 }, () => { const z = (2 + Math.random() * 5).toFixed(1); return `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${z}px;height:${z}px;animation-duration:${(9 + Math.random() * 12).toFixed(1)}s;animation-delay:-${(Math.random() * 20).toFixed(1)}s"></i>`; }).join('');
 }
+maakIntro(); laadFoto();
+if (s.fase === 'lobby' && !spelers.length) zetIntro('dicht');
 klok(); teken();
 if (location.protocol === 'file:') net('Dit spel werkt alleen vanaf een webadres, niet als los bestand.'); else verbind();
 // Na verversen midden in een clip: eerst een tik nodig, anders weigert de browser het geluid.
