@@ -122,6 +122,15 @@ fieldset input:focus-visible+span{outline:3px solid var(--lamp);outline-offset:3
 .ploeg ul{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.7em;min-height:2.2em}
 .ploeg li{background:var(--room);border-radius:8px;padding:.25em .7em;font-weight:700}
 .ploeg li.leeg{background:none;padding-inline:0;font-weight:500}
+/* openingsmuziek: klein theater in de sneeuw */
+.opening{display:none}
+.tv[data-fase=lobby][data-opening=aan] main{visibility:visible;display:flex;align-items:flex-end;gap:calc(var(--u)*4);width:auto;height:calc(var(--u)*28);left:calc(var(--u)*6);bottom:calc(var(--u)*4);padding:0;z-index:1}
+.tv[data-fase=lobby] main .team{display:none}
+.tv[data-fase=lobby][data-opening=aan] .toneel{pointer-events:auto}
+.tv[data-fase=lobby] .opening{display:grid;gap:calc(var(--u)*1.4);justify-items:start;pointer-events:auto;background:var(--room);color:var(--inkt);border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*2) calc(var(--u)*2.6);box-shadow:0 calc(var(--u)*1) 0 rgba(6,28,30,.35)}
+.opening p{font:700 calc(var(--u)*3.4)/1.2 var(--kop)}.opening b{color:var(--k0);font-weight:800}
+.opening button{background:none;color:var(--inkt);border-color:rgba(28,21,18,.35);min-height:0;padding:.4em .9em}
+.opening button:hover:not(:disabled){background:rgba(28,21,18,.08)}
 #b-namen{justify-self:end;font-size:.9em;margin-top:calc(var(--u)*-.8)}
 #b-start{font-size:calc(var(--u)*3.4);padding:.6em 1em}
 
@@ -143,6 +152,9 @@ dialog button:hover:not(:disabled){background:rgba(28,21,18,.08)}
   .balk{flex-wrap:wrap}#knoppen{flex-wrap:wrap}.tv header{flex-wrap:wrap}.slingers{overflow-x:auto}
   .tv[data-fase=lobby] .lobby{grid-template-columns:minmax(0,1fr);justify-items:center}
   .tv[data-fase=lobby] :is(main,.balk,.slingers){overflow:hidden;height:300px}
+  .tv[data-fase=lobby][data-opening=aan]{grid-template-rows:auto auto auto}
+  .tv[data-fase=lobby][data-opening=aan] main{position:relative;order:1;left:0;bottom:0;height:auto;flex-direction:column;align-items:center;overflow:visible;padding:12px 16px 40px}
+  .tv[data-fase=lobby][data-opening=aan] .toneel{width:min(100%,560px)}.opening p{font-size:24px}
 }
 
 /* ---------- telefoon ---------- */

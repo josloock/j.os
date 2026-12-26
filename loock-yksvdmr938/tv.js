@@ -57,9 +57,10 @@ window.onYouTubeIframeAPIReady = () => {
     width: '100%', height: '100%',
     playerVars: { controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, playsinline: 1, origin: location.origin },
     events: {
-      onReady() { ytKlaar = true; yt.getIframe().tabIndex = -1; if (wachtend) speel(wachtend); teken(); },
+      onReady() { ytKlaar = true; yt.getIframe().tabIndex = -1; if (wachtend) speel(wachtend); teken(); openingBij(); },
       onStateChange(e) {
         if (test) return test.stand(e.data);
+        if (loopt) return openingStand(e.data);
         if (e.data === YT.PlayerState.PLAYING) {
           clearTimeout(startTimer); missers = 0; weigert = ''; bewaar.zet('kapot', [...kapot]);
           $('voordoek').classList.remove('vast'); document.querySelector('.lijst').classList.remove('hand');
@@ -68,7 +69,11 @@ window.onYouTubeIframeAPIReady = () => {
         }
         if (e.data === YT.PlayerState.ENDED) { yt.seekTo(0); yt.playVideo(); }
       },
-      onError(e) { test ? test.stand('fout') : clipKapot(e.data); }
+      onError(e) {
+        if (test) test.stand('fout');
+        else if (loopt) { opening++; loopt = false; openingBij(); }
+        else clipKapot(e.data);
+      }
     }
   });
 };
@@ -77,6 +82,37 @@ window.onYouTubeIframeAPIReady = () => {
   el.onerror = () => { ytFout = true; teken(); };
   document.head.append(el);
 }
+/* ---------- openingsmuziek ---------- */
+// ABC, The Look of Love, vanaf het refrein. Klopt het moment niet, pas dan `vanaf` aan (in seconden).
+const OPENING = { clips: ['_WUoOGgzMos', 'cNEdxZURTaI'], vanaf: 45 };
+let muziek = bewaar.lees('muziek', true), loopt = false, opening = 0;
+const klinkt = () => loopt && yt.getPlayerState() === YT.PlayerState.PLAYING;
+function openingBij() {
+  const wil = ytKlaar && s.fase === 'lobby' && muziek && !test && opening < OPENING.clips.length;
+  if (wil !== loopt) {
+    loopt = wil;
+    if (wil) { yt.unMute(); yt.setVolume(50); yt.loadVideoById({ videoId: OPENING.clips[opening], startSeconds: OPENING.vanaf }); }
+    else { gordijn(false); document.querySelector('.lijst').classList.remove('hand'); if (!nu && !test) yt.stopVideo(); }
+  }
+  tekenOpening();
+}
+function openingStand(st) {
+  if (st === YT.PlayerState.PLAYING) { document.querySelector('.lijst').classList.remove('hand'); gordijn(true); }
+  if (st === YT.PlayerState.ENDED) { yt.seekTo(OPENING.vanaf); yt.playVideo(); }
+  tekenOpening();
+}
+function tekenOpening() {
+  document.body.dataset.opening = ytFout || opening >= OPENING.clips.length ? 'uit' : 'aan';
+  $('b-muziek').textContent = ytKlaar && klinkt() ? 'Muziek uit' : 'Muziek aan';
+}
+function muziekKnop() {
+  if (!ytKlaar) return;
+  muziek = !klinkt(); bewaar.zet('muziek', muziek);
+  if (!loopt || !muziek) openingBij(); else yt.playVideo();
+  // Sommige browsers willen een klik op de speler zelf.
+  if (muziek) setTimeout(() => { if (loopt && !klinkt()) { document.querySelector('.lijst').classList.add('hand'); gordijn(true); } }, 2500);
+}
+
 const magOpen = () => !s.pauze && (opties.clip === 'direct' ? ['raden', 'uitdaging', 'onthulling'] : ['onthulling']).includes(s.fase);
 
 function gordijn(aan) {
@@ -143,7 +179,7 @@ function klok() {
     doe({ type: s.tegen && s.tegen.plek !== null ? 'vast' : 'laat' }, null);
   }, 500);
 }
-function bij() { opslaan(); clipBij(); teken(); stuurAllen(); }
+function bij() { opslaan(); openingBij(); clipBij(); teken(); stuurAllen(); }
 
 let audio;
 function geluid(goed) {
@@ -208,6 +244,7 @@ function tekenDoek() {
   if (weigert) h = `<p>YouTube weigert de clips (code ${esc(weigert)}).</p><p>Controleer het internet of open het spel in een andere browser.</p><button id="b-weer" class="hoofd">Probeer opnieuw</button>`;
   else if (test) h = `<p>Clips testen</p><strong>${test.i} van ${test.n}</strong>`;
   else if (ytFout) h = `<p>YouTube is niet bereikbaar.</p><p>Controleer het internet en ververs deze pagina.</p>`;
+  else if (s.fase === 'lobby') h = `<button id="b-muziek2">Zet de muziek aan</button>`;
   else if (s.fase === 'klaar') h = `<p>Ronde ${s.ronde}</p><strong>${esc(T.naam)}</strong><p>${esc(s.melding) || 'Jullie zijn aan de beurt'}</p>`;
   else if (s.fase === 'einde') h = `<p>${s.winnaar === -1 ? esc(s.melding) : 'De winnaar van kerst'}</p><strong>${s.winnaar === -1 ? 'Gelijkspel' : esc(s.teams[s.winnaar].naam)}</strong>`;
   else if (s.pauze) h = `<strong>Pauze</strong>`;
@@ -263,7 +300,7 @@ function teken() {
     const actief = s.fase === 'einde' && s.winnaar >= 0 ? s.winnaar : s.beurt;
     slinger($('slinger-a'), actief, true); slinger($('slinger-b'), 1 - actief, false);
   }
-  tekenDoek();
+  tekenDoek(); tekenOpening();
   $('b-stop').hidden = $('b-qr').hidden = s.fase === 'lobby';
   $('b-liedjes').hidden = s.fase !== 'lobby';
 }
@@ -280,6 +317,7 @@ document.addEventListener('click', e => {
   }
   else if (b.id === 'b-weer') { missers = 0; weigert = ''; if (nu) speel(nu); else tekenDoek(); }
   else if (b.id === 'b-defect') { markeer(clipVan(nu)); $('voordoek').classList.remove('vast'); s.fase === 'raden' ? doe({ type: 'defect' }, null) : tekenDoek(); }
+  else if (b.id === 'b-muziek' || b.id === 'b-muziek2') muziekKnop();
   else if (b.id === 'b-opnieuw') naarLobby();
   else if (b.id === 'b-namen') {
     const nu = NAMEN.findIndex(n => n[0] === s.teams[0].naam);
@@ -297,8 +335,10 @@ document.addEventListener('click', e => {
   else if (b.id === 'b-test') testClips();
   else if (b.dataset.weg) { eigen = eigen.filter(l => l.sleutel !== b.dataset.weg); bewaar.zet('eigen', eigen); laadLiedjes(); tekenLiedjes(); }
 });
+// Een browser laat pas geluid horen na een klik: de eerste klik start dan alsnog de muziek.
+document.addEventListener('click', e => { if (loopt && !e.target.closest('#b-muziek,#b-muziek2') && !klinkt()) yt.playVideo(); });
 $('d-stop').addEventListener('close', () => { if ($('d-stop').returnValue === 'ja') naarLobby(); });
-function naarLobby() { s = Spel.nieuw(s.teams.map(t => t.naam)); klok(); stopClip(); bij(); }
+function naarLobby() { weigert = ''; missers = 0; opening = 0; s = Spel.nieuw(s.teams.map(t => t.naam)); klok(); stopClip(); bij(); }
 $('opties').addEventListener('change', e => { opties[e.target.name] = e.target.value; opslaan(); teken(); });
 for (const i of [0, 1]) $('naam' + i).addEventListener('input', e => { s.teams[i].naam = e.target.value.trim() || NAMEN[0][i]; opslaan(); stuurAllen(); });
 
@@ -323,7 +363,7 @@ async function testClips() {
   if (!ytKlaar || test) return;
   const clips = [...new Set(Object.values(L).flatMap(l => l.clips))]; let stil = 0;
   kapot = new Set(); $('b-test').disabled = true;
-  test = { i: 0, n: clips.length, stand() {} }; yt.mute();
+  test = { i: 0, n: clips.length, stand() {} }; openingBij(); yt.mute();
   for (const c of clips) {
     test.i++; $('teststand').textContent = `${test.i} van ${test.n}`; tekenDoek();
     const r = await new Promise(ok => {
@@ -333,7 +373,7 @@ async function testClips() {
     });
     if (r === 'fout') markeer(c); if (r === 'stil') stil++;
   }
-  test = null; yt.stopVideo(); yt.unMute(); $('b-test').disabled = false;
+  test = null; yt.stopVideo(); yt.unMute(); $('b-test').disabled = false; openingBij();
   if (kapot.size + stil > clips.length * .6) {
     kapot = new Set(bewaar.lees('kapot', [])); teken();
     $('teststand').textContent = 'YouTube weigert bijna alles. Dat ligt aan de verbinding of de browser, niet aan de clips. Er is niets aangepast.'; return;
