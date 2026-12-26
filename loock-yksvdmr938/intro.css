@@ -70,16 +70,16 @@
 @keyframes glans{0%{translate:-90%}35%,100%{translate:90%}}
 @keyframes flits{0%{opacity:0}8%{opacity:1}100%{opacity:0}}
 
-.refrein{position:absolute;left:calc(50% + var(--u)*6);top:calc(var(--u)*69.8);padding:.3em .6em .35em;font:800 calc(var(--u)*4.9)/1.15 var(--kop);white-space:nowrap;background:var(--room);color:var(--inkt);border-radius:calc(var(--u)*1.6);box-shadow:0 calc(var(--u)*1) 0 rgba(6,28,30,.35)}
-.refrein span{display:inline-block;margin-right:.22em;animation:karaoke 3.967s calc(var(--i)*.4959s) infinite backwards}
+.refrein{position:absolute;left:calc(50% + var(--u)*6);top:calc(var(--u)*69.8);padding:.3em .6em .35em;font:800 calc(var(--u)*3.4)/1.25 var(--kop);white-space:nowrap;background:var(--room);color:var(--inkt);border-radius:calc(var(--u)*1.6);box-shadow:0 calc(var(--u)*1) 0 rgba(6,28,30,.35)}
+.refrein span{display:inline-block;margin-right:.22em;animation:karaoke 7.934s calc(var(--i)*.4959s) infinite backwards}
 .refrein .g{color:var(--k0)}
-@keyframes karaoke{0%{scale:1}5%{scale:1.1;translate:0 -.1em;color:var(--k3);rotate:-3deg}16%{scale:1;translate:0;rotate:0deg}}
-#b-naar{position:absolute;left:calc(50% + var(--u)*58);top:calc(var(--u)*72.3);font-size:calc(var(--u)*2.9);padding:.75em 1.1em;box-shadow:0 calc(var(--u)*1) 0 rgba(6,28,30,.35)}
+@keyframes karaoke{0%{scale:1}2.5%{scale:1.1;translate:0 -.1em;color:var(--k3);rotate:-3deg}8%{scale:1;translate:0;rotate:0deg}}
+#b-naar{position:absolute;left:calc(50% + var(--u)*65);top:calc(var(--u)*73.5);font-size:calc(var(--u)*2.6);padding:.75em 1.1em;box-shadow:0 calc(var(--u)*1) 0 rgba(6,28,30,.35)}
 .tv[data-intro=open] #b-naar{animation:opkom .6s 3.2s backwards}
 @keyframes opkom{from{opacity:0;translate:0 40px}}
 .tv[data-intro][data-fase=lobby][data-opening=aan] main{left:calc(50% + var(--u)*7);top:calc(var(--u)*33);bottom:auto;height:calc(var(--u)*34)}
 .tv[data-intro][data-fase=lobby]:not([data-foto=aan]) main{left:calc(50% - var(--u)*31);height:calc(var(--u)*35)}
-[data-intro]:not([data-foto=aan]) .refrein{left:calc(50% - var(--u)*32)}[data-intro]:not([data-foto=aan]) #b-naar{left:calc(50% + var(--u)*20)}
+[data-intro]:not([data-foto=aan]) .refrein{left:calc(50% - var(--u)*41)}[data-intro]:not([data-foto=aan]) #b-naar{left:calc(50% + var(--u)*18)}
 .tv[data-intro] main .opening{display:none!important}
 
 /* ---------- de Loockomotief ---------- */
@@ -119,8 +119,9 @@
   .tv[data-intro][data-foto=aan] .foto{position:relative;left:auto;top:auto;width:100%;max-width:640px}
   .tv[data-intro] .foto .rand{padding:12px}.foto .rand::before,.foto .rand::after{background-size:24px 11.6px}.foto .rand::after{background-position:12px 0}
   .tv[data-intro] :is(.refrein,#b-naar){position:relative;left:auto;top:auto;width:auto;text-align:center}
-  .tv[data-intro][data-fase=lobby] :is(.refrein,#b-naar){left:auto}.refrein{font-size:min(32px,8vw)}#b-naar{font-size:20px}
+  .tv[data-intro][data-fase=lobby] :is(.refrein,#b-naar){left:auto}.refrein{font-size:min(24px,5.4vw)}#b-naar{font-size:20px}
   .introtitel{top:44px}.introtitel p{font-size:20px}.introtitel button{font-size:26px;margin-top:24px}
   .tv[data-intro][data-fase=lobby] main{position:relative!important;left:0!important;top:0!important;order:2;height:auto!important;padding:4px 18px 40px!important}
+  .tv .opening p{font-size:min(22px,5.3vw)}
   .noot{font-size:30px}.lampjes{height:44px}.lampjes i{width:10px;height:14px}
 }
