@@ -9,8 +9,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='19' r='12' fill='%23c4162f'/%3E%3Crect x='13' y='3' width='6' height='6' rx='1.5' fill='%23ffd978'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Sansita+Swashed:wght@700;800&display=swap">
-<link rel="stylesheet" href="stijl.css?v=5">
-<link rel="stylesheet" href="intro.css?v=5">
+<link rel="stylesheet" href="stijl.css?v=6">
+<link rel="stylesheet" href="intro.css?v=6">
 </head>
 <body class="tv" data-fase="lobby">
 
@@ -37,6 +37,9 @@
     <button id="b-qr" class="klein">Meedoen</button>
     <button id="b-intro" class="klein">Intro</button>
     <button id="b-liedjes" class="klein">Liedjes</button>
+    <button id="b-terug" class="klein">Zet terug</button>
+    <button id="b-uitleg" class="klein">Zo werkt het</button>
+    <button id="b-reset" class="klein">Alles resetten</button>
     <button class="klein vol">Volledig scherm</button>
     <button id="b-stop" class="klein">Stoppen</button>
   </nav>
@@ -81,7 +84,7 @@
   <div id="noten" aria-hidden="true"></div>
   <figure class="foto">
     <svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><line x1="12" y1="34" x2="50" y2="0"/><line x1="88" y1="34" x2="50" y2="0"/></svg>
-    <div class="rand"><div class="beeld"><img id="foto" alt="Samen aan tafel met koffie en taart"><i class="flits"></i></div></div>
+    <div class="rand"><div class="beeld"><img id="foto" alt="Samen aan tafel bij de fondue"><i class="flits"></i></div></div>
   </figure>
   <p class="refrein"><span style="--i:0">The</span><span class="g" style="--i:1">Loock</span><span style="--i:2">of</span><span class="g" style="--i:3">Love</span><br><span style="--i:4">That’s</span><span style="--i:5">the</span><span class="g" style="--i:6">Loock,</span><span style="--i:7">that’s</span><span style="--i:8">the</span><span class="g" style="--i:9">Loock</span><br><span style="--i:10">The</span><span class="g" style="--i:11">Loock</span><span style="--i:12">of</span><span class="g" style="--i:13">Love</span></p>
   <button id="b-naar" class="hoofd" type="button">Naar het spel</button>
@@ -98,19 +101,30 @@
 <section class="lobby" id="lobby">
   <div class="affiche">
     <p class="onder">De kerst-editie van de familie Loock</p>
-    <p class="uitleg">Kijk naar de clip, luister mee en hang het lied op de goede plek in jullie slinger. De eerste met <b id="doel-tekst">10</b> kaarten wint.</p>
+    <p class="uitleg" id="uitleg"></p>
     <form id="opties">
-      <fieldset><legend>Welke liedjes?</legend>
+      <fieldset class="vorm"><legend>Spel</legend>
+        <label><input type="radio" name="soort" value="slinger" checked><span>De slinger<small>twee teams</small></span></label>
+        <label><input type="radio" name="soort" value="team"><span>Raad het jaar<small>twee teams</small></span></label>
+        <label><input type="radio" name="soort" value="solo"><span>Raad het jaar<small>ieder voor zich</small></span></label></fieldset>
+      <fieldset><legend>Liedjes</legend>
         <label><input type="radio" name="set" value="kerst" checked><span>Alleen kerst</span></label>
         <label><input type="radio" name="set" value="mix"><span>Kerst en hits</span></label>
         <label><input type="radio" name="set" value="hits"><span>Alleen hits</span></label></fieldset>
-      <fieldset><legend>Wanneer gaat het gordijn open?</legend>
-        <label><input type="radio" name="clip" value="direct" checked><span>Meteen, clip en muziek</span></label>
+      <fieldset><legend>Gordijn open</legend>
+        <label><input type="radio" name="clip" value="direct" checked><span>Meteen</span></label>
         <label><input type="radio" name="clip" value="later"><span>Pas na het antwoord</span></label></fieldset>
-      <fieldset><legend>Hoeveel kaarten om te winnen?</legend>
+      <fieldset id="f-doel"><legend>Kaarten nodig</legend>
         <label><input type="radio" name="doel" value="5"><span>5, kort</span></label>
         <label><input type="radio" name="doel" value="7"><span>7</span></label>
-        <label><input type="radio" name="doel" value="10" checked><span>10, hele avond</span></label></fieldset>
+        <label><input type="radio" name="doel" value="10" checked><span>10, lang</span></label></fieldset>
+      <fieldset id="f-rondes" hidden><legend>Aantal liedjes</legend>
+        <label><input type="radio" name="rondes" value="5"><span>5, kort</span></label>
+        <label><input type="radio" name="rondes" value="10" checked><span>10</span></label>
+        <label><input type="radio" name="rondes" value="20"><span>20, lang</span></label></fieldset>
+      <fieldset><legend>Speciale rondes</legend>
+        <label><input type="radio" name="special" value="aan" checked><span>Ja, tussendoor</span></label>
+        <label><input type="radio" name="special" value="uit"><span>Nee</span></label></fieldset>
     </form>
   </div>
   <div class="meedoen">
@@ -121,10 +135,20 @@
   <div class="ploegen">
     <div class="ploeg t0"><input id="naam0" maxlength="22" aria-label="Naam van team 1"><ul id="spelers0"></ul></div>
     <div class="ploeg t1"><input id="naam1" maxlength="22" aria-label="Naam van team 2"><ul id="spelers1"></ul></div>
+    <div class="ploeg allen"><h2>Ieder voor zich</h2><ul id="iedereen"></ul></div>
     <button id="b-namen">Andere teamnamen</button>
     <button id="b-start" class="hoofd">Begin het spel</button>
   </div>
 </section>
+
+<section class="finale" aria-label="Uitslag">
+  <div class="uitslag" id="uitslag"></div>
+  <figure class="foto"><div class="rand"><div class="beeld"><img id="foto2" alt="Samen aan tafel bij de fondue"></div></div></figure>
+</section>
+
+<dialog id="d-uitleg"><div id="uitlegtekst"></div><form method="dialog"><button class="hoofd">Duidelijk</button></form></dialog>
+
+<dialog id="d-jaar"><h2 id="jaarwie"></h2><p>Het andere team kijkt even weg.</p><div id="jaarkeuze"></div><form method="dialog"><button type="button" id="b-jaarvast" class="hoofd">Zet vast</button> <button>Nog even denken</button></form></dialog>
 
 <dialog id="d-qr"><h2>Nog iemand meedoen?</h2><div class="qr" id="qr2"></div><p class="code">Code <b id="code2"></b></p><form method="dialog"><button class="hoofd">Terug naar het spel</button></form></dialog>
 
@@ -147,12 +171,15 @@
   <form method="dialog"><button class="hoofd">Klaar</button></form>
 </dialog>
 
-<dialog id="d-stop"><h2>Dit spel stoppen?</h2><p>De slingers worden leeggehaald. De spelers blijven aangemeld.</p><form method="dialog"><button value="nee" class="hoofd">Speel verder</button> <button value="ja">Stop het spel</button></form></dialog>
+<dialog id="d-stop"><h2>Dit spel stoppen?</h2><p>De stand gaat verloren. De spelers blijven aangemeld.</p><form method="dialog"><button value="nee" class="hoofd">Speel verder</button> <button value="ja">Stop het spel</button> <button type="button" id="b-reset2">Alles resetten</button></form></dialog>
+
+<dialog id="d-reset"><h2>Alles resetten?</h2><p>Dan zijn de stand, de spelers, de teamnamen en de instellingen weg. Ook alle liedjes kunnen weer langskomen. Iedereen meldt zich opnieuw aan met de telefoon.</p><p>Jullie eigen toegevoegde liedjes blijven staan.</p><form method="dialog"><button value="nee" class="hoofd">Toch niet</button> <button value="ja">Reset alles</button></form></dialog>
 
 <script src="vendor/peerjs.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="liedjes.js?v=5"></script>
-<script src="spel.js?v=5"></script>
-<script src="tv.js?v=5"></script>
+<script src="liedjes.js?v=6"></script>
+<script src="spel.js?v=6"></script>
+<script src="samen.js?v=6"></script>
+<script src="tv.js?v=6"></script>
 </body>
 </html>

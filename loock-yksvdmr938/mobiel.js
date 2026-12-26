@@ -8,6 +8,8 @@ let pid = lees('pid'); if (!pid) { pid = Array.from(crypto.getRandomValues(new U
 let code = location.hash.slice(1).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 let naam = lees('naam') || '', team = null, wil = false;
 let peer = null, lijn = null, klokje = 0, gemist = 0, poging = 0, sinds = 0, tik = null, nummer = 0, z = null, eind = 0, vorige = '';
+// soort: welk spel, vak: het gekozen tijdvak, schermSinds: wanneer dit scherm kwam, vrij: vanaf wanneer je door mag
+let soort = 'slinger', vak = null, jaren = [1940, 2030], schermSinds = 0, vrij = 0, vrijTimer = 0;
 
 $('m-naam').value = naam; $('codeveld').hidden = code.length === 4; $('m-code').value = code;
 
@@ -34,9 +36,19 @@ function verbind() {
       if (p !== peer) return;
       gemist = 0;
       if (d.t === 'pong' && d.n && d.n === tik?.n) tik = null;
-      if (d.t === 'namen') document.querySelectorAll('.keus button').forEach((b, i) => { b.textContent = d.namen[i]; });
+      if (d.t === 'namen') {
+        soort = d.soort || 'slinger'; const solo = soort === 'solo';
+        document.querySelectorAll('.keus button[value]').forEach((b, i) => { if (b.id !== 'm-solo') b.textContent = d.namen[i]; b.hidden = solo; });
+        $('m-solo').hidden = !solo; $('m-wie').hidden = solo;
+      }
+      if (d.t === 'opnieuw') { // op de tv is alles gereset: opnieuw aanmelden, de naam staat er nog
+        wil = false; z = null; team = null; tik = null; clearTimeout(vrijTimer); if ($('d-uitleg').open) $('d-uitleg').close();
+        $('spel').hidden = true; $('aanmelden').hidden = false; delete document.body.dataset.team; scrollTo(0, 0); balk(); return;
+      }
       if (d.t !== 'stand') return;
-      z = d.z; team = d.team; naam = d.naam; eind = d.over ? Date.now() + d.over : 0; teken();
+      z = d.z; team = d.team; naam = d.naam; soort = z.soort; jaren = d.jaren || jaren; eind = d.over ? Date.now() + d.over : 0;
+      clearTimeout(vrijTimer); vrij = d.wacht ? Date.now() + d.wacht + 80 : 0; if (vrij) vrijTimer = setTimeout(teken, d.wacht + 90);
+      teken();
       if (tik && tik.lijn !== c) { const { a, toen } = tik; tik = null; if (Date.now() - toen < 8000) stuur(a); }
     });
     c.on('close', () => { if (p === peer) kwijt(); });
@@ -75,7 +87,7 @@ $('f-aan').addEventListener('submit', e => {
   const oud = code; naam = $('m-naam').value.replace(/\s+/g, ' ').trim(); code = $('m-code').value.toUpperCase().trim();
   if (code.length !== 4) { $('m-fout').textContent = 'Vul de vier letters in die op de tv staan.'; $('m-code').focus(); return; }
   if (!naam) { $('m-fout').textContent = 'Vul eerst je naam in.'; $('m-naam').focus(); return; }
-  $('m-fout').textContent = ''; team = +(e.submitter?.value || 0); zet('naam', naam);
+  $('m-fout').textContent = ''; team = soort === 'solo' ? null : +(e.submitter?.value || 0); zet('naam', naam);
   wil = true; sinds = Date.now(); $('aanmelden').hidden = true; $('spel').hidden = false;
   $('spel').innerHTML = '<p class="groot">Even verbinden…</p>'; vorige = '';
   wakker();
@@ -107,23 +119,62 @@ function slinger(kies, mijn) {
   return `<ol class="ladder">${h}</ol>`;
 }
 
+const punten = n => n === 1 ? '1 punt' : n + ' punten';
+const ernaast = n => n === 0 ? 'Precies goed!' : n === 1 ? '1 jaar ernaast' : n + ' jaar ernaast';
+const speciaal = () => z.special ? `<p class="speciaal"><b>${esc(z.special.naam)}</b> ${esc(z.special.uitleg)}</p>` : '';
+const hulp = '<button id="hulp" aria-label="Zo werkt het">?</button>';
+const verder = tekst => `<button data-actie="volgende" class="hoofd" ${Date.now() < vrij ? 'disabled' : ''}>${tekst}</button>`;
+const rang = l => `<ol class="rang">${l.map(g => `<li class="${g.ik ? 'ik' : ''}"><i>${g.plaats}</i><span>${esc(g.naam)}</span><b>${g.punten}</b></li>`).join('')}</ol>`;
+const hoogtepunten = () => z.hoogtepunten?.length ? `<dl>${z.hoogtepunten.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : '';
+
+// Raad het jaar: [inhoud, knoppen onderin]
+function gokScherm() {
+  const g = z.gok, ik = g.stand.find(x => x.ik), samen = soort === 'team', l = z.uitslag;
+  if (!ik) return ['<p class="groot">Je doet zo mee.</p>', ''];
+  if (z.fase === 'klaar') return [`<h1>Ronde ${z.ronde} van ${g.rondes}</h1>${speciaal() || '<p class="groot">Ogen op de tv. De clip start vanzelf.</p>'}${rang(g.stand)}`, ''];
+  if (z.fase === 'raden' && ik.vast) {
+    const nog = g.stand.filter(x => !x.vast).map(x => esc(x.naam));
+    return [`<h1>Staat vast</h1><div class="kaart reuze vast"><b>${g.mijn}</b><span>${samen ? 'Jullie gok' : 'Jouw gok'}</span></div><p>${nog.length ? `Nog aan het denken: ${nog.length > 6 ? nog.length + ' spelers' : Spel.en(nog)}. ` : ''}<b class="klok" id="klok"></b></p>`, knop('los', 'Toch aanpassen')];
+  }
+  if (z.fase === 'raden') return [`<h1>Welk jaar?</h1>${speciaal()}<p>${z.pauze ? 'Even pauze. ' : samen ? 'Kies samen één jaar. Overleg zachtjes. ' : ''}<b class="klok" id="klok"></b></p>${Samen.jaarbord(g.mijn, vak, ...jaren)}`,
+    `<button data-actie="vast" class="hoofd" ${g.mijn === null ? 'disabled' : ''}>Zet vast</button>`];
+  if (z.fase === 'onthulling') {
+    const lijst = g.stand.filter(x => x.plus !== null).sort((a, b) => a.plus - b.plus);
+    return [`<h1>${ik.plus === null ? 'Je doet nu mee' : ik.jaar === null ? 'Niets gekozen' : ernaast(ik.plus)}</h1>
+      <div class="kaart reuze ${kleur(l)}"><b>${esc(l.jaar)}</b><span>${esc(l.titel)}<small>${esc(l.artiest)}</small></span></div>
+      <ol class="gokken">${lijst.map(x => `<li class="${x.ik ? 'ik' : ''}"><span>${esc(x.naam)}</span><i>${x.jaar ?? 'geen gok'}</i><b>${x.plus ? '+' + x.plus : '0'}</b></li>`).join('')}</ol>
+      <p>${samen ? 'Jullie staan' : 'Je staat'} op ${punten(ik.punten)}.</p>`, verder(z.ronde >= g.rondes ? 'Naar de uitslag' : 'Volgende lied')];
+  }
+  const wint = g.stand.filter(x => x.wint);
+  return [`<h1>${ik.wint ? wint.length > 1 ? 'Samen gewonnen!' : 'Gewonnen!' : `${Spel.en(wint.map(x => esc(x.naam)))} ${samen || wint.length > 1 ? 'winnen' : 'wint'}`}</h1>
+    <p class="groot">${ik.wint ? 'Vandaag geen afwas.' : 'Revanche? Start op de tv een nieuw spel.'}</p>${rang(g.stand)}${hoogtepunten()}`, ''];
+}
+
 function teken() {
   if (!z || !wil) return;
   const ik = team, aan = z.beurt === ik, A = esc(z.teams[z.beurt].naam), B = esc(z.teams[1 - z.beurt].naam), T = z.teams[ik];
   document.body.dataset.team = ik;
   let h = '', voet = '';
-  const kop = `<header class="t${ik}"><b>${esc(T.naam)}</b><span>${T.kaarten.length} van ${z.doel}</span>${sterren(T.sterren)}</header>`;
+  const mij = z.gok?.stand.find(g => g.ik), solo = soort === 'solo';
+  const kop = `<header class="${solo ? 'solo' : 't' + ik}"><b>${esc(solo ? naam : T.naam)}</b>${z.fase === 'lobby' ? '' : z.gok ? `<span>${mij ? punten(mij.punten) : ''}</span>` : `<div class="tel"><span>${T.kaarten.length} van ${z.doel}</span>${sterren(T.sterren)}</div>`}${hulp}</header>`;
+  // Nieuw scherm: vergeet het open tijdvak en negeer heel even alle tikken.
+  const plek = `${z.fase}-${z.ronde}-${!!z.tegen}-${!!mij?.vast}`;
+  if (plek !== vorige) { vak = null; schermSinds = Date.now(); }
 
-  if (z.fase === 'lobby') {
+  if (z.fase === 'lobby' && solo) {
+    h = `<h1>Hoi ${esc(naam)}!</h1><p class="groot">Iedereen speelt voor zich. Het spel begint zodra iemand op de tv op Begin drukt.</p>
+      <ul class="maten">${z.teams.flatMap(t => t.spelers).map(n => `<li>${esc(n)}</li>`).join('')}</ul>`;
+  } else if (z.gok) [h, voet] = gokScherm();
+  else if (z.fase === 'lobby') {
     h = `<h1>Hoi ${esc(naam)}!</h1><p class="groot">Je zit bij <b>${esc(T.naam)}</b>. Het spel begint zodra iemand op de tv op Begin drukt.</p>
       <ul class="maten">${T.spelers.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
       <button id="wissel">Toch liever bij ${esc(z.teams[1 - ik].naam)}</button>`;
   } else if (z.fase === 'klaar') {
-    if (aan) { h = `<h1>Jullie zijn!</h1><p class="groot">${esc(z.melding) || 'Ogen op de tv.'}</p>${knop('draai', 'Start de clip', 'reus')}${T.sterren >= 3 ? knop('koop', 'Koop een kaart voor 3 sterren') : ''}`; }
-    else h = `<h1>${A} zijn aan de beurt</h1><p class="groot">${esc(z.melding) || 'Kijk goed mee. Weten jullie het straks beter, dan pak je hun kaart af.'}</p>`;
+    if (aan) { h = `<h1>Jullie zijn!</h1><p class="groot">${esc(z.melding) || 'Ogen op de tv.'}</p>${speciaal()}${knop('draai', 'Start de clip', 'reus')}${T.sterren >= 3 ? knop('koop', 'Koop een kaart voor 3 sterren') : ''}`; }
+    else h = `<h1>${A} zijn aan de beurt</h1><p class="groot">${esc(z.melding) || 'Kijk goed mee. Weten jullie het straks beter, dan pak je hun kaart af.'}</p>${speciaal()}`;
   } else if (z.fase === 'raden') {
     h = aan ? `<h1>Waar hoort dit lied?</h1><p>Tik op een lampje. Noem ook hardop titel en artiest, dat is een ster waard.</p>` : `<h1>${A} denken na</h1><p>Zoek vast uit of jullie het beter weten.</p>`;
-    h += slinger(aan);
+    h += speciaal() + (z.special ? '<p><b class="klok" id="klok"></b></p>' : '') + slinger(aan);
     if (aan) voet = knop('pauze', z.pauze ? 'Verder' : 'Pauze') + (T.sterren ? knop('skip', 'Ander lied<small>kost 1 ster</small>') : '') + `<button data-actie="vast" class="hoofd" ${z.plek === null ? 'disabled' : ''}>Zet vast</button>`;
   } else if (z.fase === 'uitdaging') {
     const klok = '<b class="klok" id="klok"></b>';
@@ -137,16 +188,16 @@ function teken() {
     if (u.ster) h += `<p class="groot">Ster voor ${A}: titel en artiest waren goed.</p>`;
     else if (!aan) h += `<p>Hadden ${A} de titel én de artiest goed?</p>${knop('ster', 'Ja, geef ze een ster')}`;
     else h += `<p>Titel én artiest goed? Dan geven ${B} jullie een ster.</p>`;
-    voet = knop('volgende', 'Volgende beurt', 'hoofd');
+    voet = verder('Volgende beurt');
   } else if (z.fase === 'einde') {
-    h = `<h1>${z.winnaar === ik ? 'Gewonnen!' : z.winnaar === -1 ? 'Gelijkspel' : `${esc(z.teams[z.winnaar].naam)} winnen`}</h1><p class="groot">${z.winnaar === ik ? 'Jullie mogen de afwas overslaan.' : 'Revanche? Start op de tv een nieuw spel.'}</p>`;
+    h = `<h1>${z.winnaar === ik ? 'Gewonnen!' : z.winnaar === -1 ? 'Gelijkspel' : `${esc(z.teams[z.winnaar].naam)} winnen`}</h1><p class="groot">${z.winnaar === ik ? 'Jullie mogen de afwas overslaan.' : 'Revanche? Start op de tv een nieuw spel.'}</p>
+      <ol class="rang">${z.teams.map((t, i) => ({ t, i })).sort((a, b) => b.t.kaarten.length - a.t.kaarten.length).map(({ t, i }) => `<li class="${i === ik ? 'ik' : ''}"><span>${esc(t.naam)}</span><b>${t.kaarten.length}</b></li>`).join('')}</ol>${hoogtepunten()}`;
   }
 
-  const plek = `${z.fase}-${z.ronde}-${!!z.tegen}`;
   const y = plek === vorige ? scrollY : 0;
   $('spel').innerHTML = kop + `<div class="inhoud">${h}</div>` + (voet ? `<footer>${voet}</footer>` : '');
   scrollTo(0, y);
-  if (plek !== vorige && ((z.fase === 'klaar' && aan) || (z.fase === 'uitdaging' && !aan))) navigator.vibrate?.(120);
+  if (plek !== vorige && ((z.fase === 'klaar' && aan) || (z.fase === 'uitdaging' && !aan) || (z.gok && z.fase === 'raden' && !mij?.vast))) navigator.vibrate?.(120);
   vorige = plek; tikklok();
 }
 function tikklok() { const k = $('klok'); if (k) k.textContent = eind ? `Nog ${Math.max(0, Math.ceil((eind - Date.now()) / 1000))} tellen.` : ''; }
@@ -154,6 +205,10 @@ setInterval(tikklok, 500);
 
 $('spel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'hulp') { $('uitlegtekst').innerHTML = Samen.uitleg(soort); $('d-uitleg').showModal(); $('d-uitleg').scrollTop = 0; return; }
+  if (Date.now() - schermSinds < 450) return; // een dubbele tik telt niet op het volgende scherm
+  if (b.dataset.vak) { vak = +b.dataset.vak; return teken(); }
+  if (b.dataset.jaar) { z.gok.mijn = +b.dataset.jaar; vak = null; teken(); return stuur({ type: 'kies', jaar: z.gok.mijn }); }
   if (b.id === 'wissel') { team = 1 - team; lijn?.open && lijn.send({ t: 'hallo', pid, naam, team }); }
   else if (b.dataset.plek) stuur({ type: 'kies', plek: +b.dataset.plek });
   else if (b.dataset.actie) stuur({ type: b.dataset.actie });

@@ -32,7 +32,7 @@ const LIEDJES = [
   { jaar: 1975, titel: "I Believe in Father Christmas", artiest: "Greg Lake", set: 'kerst', clips: ["yfY4b1NszpY", "FhzNmEQg0EI"] },
   { jaar: 1976, titel: "Eenzame Kerst", artiest: "André Hazes", set: 'kerst', clips: ["jD5JUiXADW4", "-6QmBtFmSPQ"] },
   { jaar: 1977, titel: "Father Christmas", artiest: "The Kinks", set: 'kerst', clips: ["fPPCPqDINEk", "tVZTTPCxLCY"] },
-  { jaar: 1978, titel: "Flappie", artiest: "Youp van 't Hek", set: 'kerst', clips: ["P_lhoe93DvQ", "ih1v_viXTuE"] },
+  { jaar: 1981, titel: "Flappie", artiest: "Youp van 't Hek", set: 'kerst', clips: ["P_lhoe93DvQ", "ih1v_viXTuE"] },
   { jaar: 1978, titel: "Mary's Boy Child / Oh My Lord", artiest: "Boney M.", set: 'kerst', clips: ["cmm1gt_2SkQ", "fbTODovGRKU"] },
   { jaar: 1979, titel: "Bakske vol met stro", artiest: "Urbanus", set: 'kerst', clips: ["mfk-yVNRNqk", "ratqTcpKFaw"] },
   { jaar: 1979, titel: "Grandma Got Run Over by a Reindeer", artiest: "Elmo & Patsy", set: 'kerst', clips: ["MgIwLeASnkw", "7LMMRXyr00c"] },
@@ -133,7 +133,7 @@ const LIEDJES = [
   { jaar: 1982, titel: "Our House", artiest: "Madness", set: 'hits', clips: ["KwIe_sjKeAY"] },
   { jaar: 1982, titel: "Rock the Casbah", artiest: "The Clash", set: 'hits', clips: ["bJ9r8LMU9bQ", "LJTk64tzduQ"] },
   { jaar: 1982, titel: "Rosanna", artiest: "Toto", set: 'hits', clips: ["qmOLtTGvsbM"] },
-  { jaar: 1982, titel: "Smoorverliefd", artiest: "Doe Maar", set: 'hits', clips: ["fHxgJvGtMhI", "KARGx3wrBmw"] },
+  { jaar: 1981, titel: "Smoorverliefd", artiest: "Doe Maar", set: 'hits', clips: ["fHxgJvGtMhI", "KARGx3wrBmw"] },
   { jaar: 1982, titel: "The Look of Love", artiest: "ABC", set: 'hits', clips: ["cNEdxZURTaI", "_WUoOGgzMos"] },
   { jaar: 1983, titel: "99 Luftballons", artiest: "Nena", set: 'hits', clips: ["Fpu5a0Bl8eY"] },
   { jaar: 1983, titel: "All Right", artiest: "Christopher Cross", set: 'hits', clips: ["yGKeY0NfT84"] },
@@ -306,3 +306,5 @@ const LIEDJES = [
   { jaar: 2024, titel: "APT.", artiest: "ROSÉ & Bruno Mars", set: 'hits', clips: ["ekr2nIex040", "8Ebqe2Dbzls"] },
   { jaar: 2024, titel: "Europapa", artiest: "Joost", set: 'hits', clips: ["gT2wY0DjYGo", "IiHFnmI8pxg"] },
 ];
+// Clips die (bijna) stilstaan: een plaatje of alleen tekst. Die slaan we over in een Stille Loock.
+const STILSTAAND = new Set('4EvZOXEoJ84 YxvBPH4sArQ yGKeY0NfT84 wh4ktk93lEQ DyDfgMOUjCI UGtuYrfGDF0 GoDnhAi0Qe8 4OrY2tBfPao KARGx3wrBmw YfF10ow4YEo 2TfWo3GsIII jVpneCl6MhU PCrnwywJrKg 6ul-cZyuYq4 C0b8FqocXcU 2TA3IKH8Y5c N8NcQzMQN_U Up4FPkv2Ycc Mk_GmhD053E 4m3CMTeo-nU n-TiMgwz1zk qPoHul8ngNw B4c_SkROzzo r58GQYFZeLE nYmPZrvThW8 E_fcGLmJd0Q ZYE7UJSA7k0 WQKR4YTKIis zSAJ0l4OBHM ratqTcpKFaw QLVIJ05Fr2U 7V3jqsIe8c0 BMqZIFVYUXw QJ5DOWPGxwg Ozk8xq0Lp1g KlAJDkyyHRw 8fIUkINS1uo G7461Gf60ug 0AjqljwVusk Qau6mObfSGM U1LB_OerHCE R3D-r4ogr7s 6KSF1rqgbPg'.split(' '));
